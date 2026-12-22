@@ -28,6 +28,11 @@ export type ContactErrors = Partial<Record<keyof ContactPayload, string>>;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+()\d][\d\s().-]{6,24}$/;
 
+export function isValidContactEmail(email: string) {
+  const value = email.trim();
+  return emailPattern.test(value) && value.length <= 160;
+}
+
 export function validateContact(input: Partial<ContactPayload>): ContactErrors {
   const errors: ContactErrors = {};
   const name = input.name?.trim() ?? "";

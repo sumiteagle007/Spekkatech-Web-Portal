@@ -4,33 +4,13 @@ import {
   validateContact,
   type ContactPayload,
 } from "@/lib/contact";
+import { clientKey, rateLimited, sameOriginWrite } from "@/lib/contact-guard";
+import { verifyOtpChallenge } from "@/lib/contact-otp";
 
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const hits = new Map<string, number[]>();
-
-function clientKey(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "unknown";
-}
-
-function rateLimited(key: string) {
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_PER_WINDOW) {
-    hits.set(key, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(key, recent);
-  return false;
-}
-
-function sameOriginWrite(request: Request) {
-  const site = request.headers.get("sec-fetch-site");
-  if (!site) return true;
-  return site === "same-origin" || site === "none";
-}
+type ContactRequest = Partial<ContactPayload> & {
+  otp?: string;
+  challenge?: string;
+};
 
 async function sendEmail(payload: ContactPayload, summary: string) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
@@ -93,16 +73,16 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, message: "This request could not be accepted." }, { status: 403 });
   }
 
-  if (rateLimited(clientKey(request))) {
+  if (rateLimited(`contact:${clientKey(request)}`, 5)) {
     return Response.json(
       { ok: false, message: "Too many enquiries from this connection. Please wait a few minutes and try again." },
       { status: 429 },
     );
   }
 
-  let body: Partial<ContactPayload>;
+  let body: ContactRequest;
   try {
-    body = (await request.json()) as Partial<ContactPayload>;
+    body = (await request.json()) as ContactRequest;
   } catch {
     return Response.json({ ok: false, message: "The enquiry could not be read." }, { status: 400 });
   }
@@ -128,9 +108,23 @@ export async function POST(request: Request) {
     );
   }
 
+  const email = body.email!.trim();
+  const otp = body.otp?.trim() ?? "";
+  const challenge = body.challenge?.trim() ?? "";
+  if (!otp || !challenge || !verifyOtpChallenge(email, otp, challenge)) {
+    return Response.json(
+      {
+        ok: false,
+        message: "Enter the verification code sent to your email before submitting this enquiry.",
+        errors: { otp: "Enter the 6-digit verification code." },
+      },
+      { status: 400 },
+    );
+  }
+
   const payload: ContactPayload = {
     name: body.name!.trim(),
-    email: body.email!.trim(),
+    email,
     company: body.company!.trim(),
     phone: body.phone?.trim() ?? "",
     interest: body.interest!.trim(),
