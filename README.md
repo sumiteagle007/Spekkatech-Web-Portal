@@ -51,12 +51,14 @@ The production origin is `https://spekkatech.com`. Set `NEXT_PUBLIC_SITE_URL` on
 
 ## Continuous integration and deployment
 
-GitHub Actions runs lint, typecheck, and a production build on every push to `main` and on every pull request. The workflow is `.github/workflows/ci.yml`. `npm run typecheck` runs `next typegen` first so Next.js route types such as `LayoutProps` exist before `tsc`.
+GitHub Actions runs lint, typecheck, and a production build on every push to `main` and on every pull request. The workflow is `.github/workflows/ci.yml`. `npm run typecheck` runs `next typegen` first so Next.js route types such as `LayoutProps` exist before `tsc`. CI uses Node.js 24.
 
-AWS Amplify deploys the site. `amplify.jsonc` tells Amplify to install with `npm ci` and build with the Next.js adapter. After the GitHub repository is connected to the Amplify app:
+AWS Amplify deploys the site. `amplify.jsonc` tells Amplify to install with `npm ci` and build with the Next.js adapter. This GitHub repository is already connected to the Amplify app:
 
 - A push to `main` deploys the `production` environment, which serves `https://spekkatech.com`.
 - Other branches deploy to the `preview` environment.
+
+GitHub Actions does not deploy, and this repository stores no deploy secrets.
 
 In the Amplify console, set `NEXT_PUBLIC_SITE_URL` to `https://spekkatech.com` for the production environment. Contact OTP and enquiry mail still need `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`. Set `CONTACT_TO_EMAIL` only to override the default inbox. Set `CONTACT_WEBHOOK_URL` only when a webhook should also receive the enquiry.
 
