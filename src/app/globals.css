@@ -1,0 +1,308 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Spekka Technologies brand tokens.
+ * The six core values are taken directly from the official logo palette.
+ * Tints (aqua, sky, fog) exist only to keep text accessible on the dark ink
+ * surface, where the core teal/blue/slate do not meet contrast requirements.
+ */
+@theme {
+  --color-ink: #0b1220;
+  --color-ink-800: #0f182a;
+  --color-ink-700: #152138;
+  --color-ink-600: #1d2c48;
+  --color-brand-teal: #0e7490;
+  --color-brand-blue: #1e5eff;
+  --color-brand-slate: #5a6b82;
+  --color-mist: #f7f9fc;
+  --color-line: #e3e8f0;
+  --color-aqua: #5ccbe0;
+  --color-sky: #82a8ff;
+  --color-fog: #a3b0c4;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee 48s linear infinite;
+  --animate-dash: dash 3.2s linear infinite;
+  --animate-dash-slow: dash 7s linear infinite;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 3.4s ease-in-out infinite;
+  --animate-spin-slow: spin 36s linear infinite;
+  --animate-rise: rise 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+  @keyframes dash {
+    to {
+      stroke-dashoffset: -64;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes glyph-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes rise {
+    0% {
+      transform: translate3d(0, 0, 0);
+      opacity: 0;
+    }
+    15%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(0, var(--rise, -78px), 0);
+      opacity: 0;
+    }
+  }
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #1e5eff;
+  --primary-foreground: #ffffff;
+  --secondary: #f7f9fc;
+  --secondary-foreground: #0b1220;
+  --muted: #f7f9fc;
+  --muted-foreground: #5a6b82;
+  --accent: #eef3fb;
+  --accent-foreground: #0b1220;
+  --destructive: #c0352b;
+  --border: #e3e8f0;
+  --input: #cfd7e3;
+  --ring: #1e5eff;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-padding-top: 6.5rem;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-brand-blue) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-aqua);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .display-1 {
+    @apply font-display font-semibold;
+    font-size: clamp(2.6rem, 6.6vw + 0.4rem, 6.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+  .display-2 {
+    @apply font-display font-semibold;
+    font-size: clamp(2.1rem, 4vw + 0.6rem, 4.25rem);
+    line-height: 1.03;
+    letter-spacing: -0.04em;
+  }
+  .display-3 {
+    @apply font-display font-semibold;
+    font-size: clamp(1.6rem, 2vw + 0.8rem, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.032em;
+  }
+  .lede {
+    font-size: clamp(1.05rem, 0.5vw + 0.95rem, 1.3rem);
+    line-height: 1.6;
+    letter-spacing: -0.011em;
+  }
+  .eyebrow {
+    @apply font-mono text-[0.6875rem] font-medium uppercase;
+    letter-spacing: 0.2em;
+  }
+
+  /* Hairline grid used behind dark compositions. */
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .grid-lines-light {
+    background-image:
+      linear-gradient(to right, rgb(11 18 32 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(11 18 32 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .text-gradient {
+    background-image: linear-gradient(100deg, var(--color-aqua) 0%, var(--color-sky) 55%, #b9ccff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-brand {
+    background-image: linear-gradient(100deg, var(--color-brand-teal) 0%, var(--color-brand-blue) 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* 1px gradient border for premium cards on dark surfaces. */
+  .edge-glow {
+    position: relative;
+  }
+  .edge-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgb(92 203 224 / 0.55), rgb(255 255 255 / 0.06) 32%, rgb(255 255 255 / 0.04) 62%, rgb(30 94 255 / 0.6));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Draws any SolutionGlyph stroke by stroke (shapes carry pathLength=1). */
+  .glyph-draw [pathLength] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: glyph-draw 1.5s var(--ease-out-expo) 0.1s forwards;
+  }
+
+  .prose-spekka {
+    @apply text-[1.0625rem] leading-[1.8] text-brand-slate;
+  }
+  .prose-spekka h2 {
+    @apply mt-12 mb-4 text-2xl font-semibold tracking-[-0.025em] text-ink;
+  }
+  .prose-spekka p + p {
+    @apply mt-5;
+  }
+  .prose-spekka ul {
+    @apply mt-4 space-y-2 pl-5;
+    list-style: disc;
+  }
+  .prose-spekka a {
+    @apply font-medium text-brand-blue underline underline-offset-4;
+  }
+}
+
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+
+@utility pause {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .motion-static {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,13 @@
+{
+  // Amplify app name from the existing spekka-technologies project.
+  "name": "spekka-technologies",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}
