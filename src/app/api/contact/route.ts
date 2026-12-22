@@ -1,4 +1,9 @@
-import { contactDeliveryConfigured, validateContact, type ContactPayload } from "@/lib/contact";
+import {
+  contactDeliveryConfigured,
+  contactRecipient,
+  validateContact,
+  type ContactPayload,
+} from "@/lib/contact";
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
@@ -27,36 +32,11 @@ function sameOriginWrite(request: Request) {
   return site === "same-origin" || site === "none";
 }
 
-async function deliver(payload: ContactPayload) {
-  const summary = [
-    `Name: ${payload.name}`,
-    `Email: ${payload.email}`,
-    `Company: ${payload.company}`,
-    `Phone: ${payload.phone || "Not provided"}`,
-    `Area of interest: ${payload.interest}`,
-    "",
-    payload.message,
-  ].join("\n");
-
-  const webhook = process.env.CONTACT_WEBHOOK_URL;
-  if (webhook) {
-    const url = new URL(webhook);
-    if (url.protocol !== "https:") {
-      throw new Error("Webhook must use HTTPS.");
-    }
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ source: "spekka-website", ...payload, website: undefined }),
-    });
-    if (!response.ok) throw new Error("Webhook delivery failed.");
-    return;
-  }
-
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !to || !from) {
+async function sendEmail(payload: ContactPayload, summary: string) {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.CONTACT_FROM_EMAIL?.trim();
+  const to = contactRecipient();
+  if (!apiKey || !from) {
     throw new Error("Contact delivery is not configured.");
   }
 
@@ -75,6 +55,37 @@ async function deliver(payload: ContactPayload) {
     }),
   });
   if (!response.ok) throw new Error("Email delivery failed.");
+}
+
+async function sendWebhook(payload: ContactPayload) {
+  const webhook = process.env.CONTACT_WEBHOOK_URL?.trim();
+  if (!webhook) return;
+
+  const url = new URL(webhook);
+  if (url.protocol !== "https:") {
+    throw new Error("Webhook must use HTTPS.");
+  }
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ source: "spekka-website", ...payload, website: undefined }),
+  });
+  if (!response.ok) throw new Error("Webhook delivery failed.");
+}
+
+async function deliver(payload: ContactPayload) {
+  const summary = [
+    `Name: ${payload.name}`,
+    `Email: ${payload.email}`,
+    `Company: ${payload.company}`,
+    `Phone: ${payload.phone || "Not provided"}`,
+    `Area of interest: ${payload.interest}`,
+    "",
+    payload.message,
+  ].join("\n");
+
+  await sendEmail(payload, summary);
+  await sendWebhook(payload);
 }
 
 export async function POST(request: Request) {

@@ -39,12 +39,11 @@ The official logo is `public/brand/spekka-logo.png`, trimmed from the supplied a
 
 The form posts to `/api/contact`. A submission is reported as received only after delivery succeeds.
 
-Configure either path:
+Every accepted enquiry is emailed through Resend to `CONTACT_TO_EMAIL`, or to `sumit.chowdhary@spekkatech.com` when that variable is unset. Mail sending needs `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`.
 
-1. Email through Resend: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL`
-2. An HTTPS webhook: `CONTACT_WEBHOOK_URL`
+If `CONTACT_WEBHOOK_URL` is also set, the same enquiry is posted to that HTTPS webhook after the email is sent. A webhook alone does not deliver the enquiry.
 
-If neither is configured, the form tells the visitor the message was not sent.
+If email sending is not configured, the form tells the visitor the message was not sent.
 
 The production origin is `https://spekkatech.com`. Set `NEXT_PUBLIC_SITE_URL` only when a build should publish a different origin.
 
@@ -57,7 +56,7 @@ AWS Amplify deploys the site. `amplify.jsonc` tells Amplify to install with `npm
 - A push to `main` deploys the `production` environment, which serves `https://spekkatech.com`.
 - Other branches deploy to the `preview` environment.
 
-In the Amplify console, set `NEXT_PUBLIC_SITE_URL` to `https://spekkatech.com` for the production environment. Contact delivery still needs `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL`, or `CONTACT_WEBHOOK_URL`.
+In the Amplify console, set `NEXT_PUBLIC_SITE_URL` to `https://spekkatech.com` for the production environment. Contact mail still needs `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`. Set `CONTACT_TO_EMAIL` only to override the default inbox. Set `CONTACT_WEBHOOK_URL` only when a webhook should also receive the enquiry.
 
 ## Brand
 
