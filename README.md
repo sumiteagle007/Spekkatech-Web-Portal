@@ -37,27 +37,26 @@ The official logo is `public/brand/spekka-logo.png`, trimmed from the supplied a
 
 ## Contact delivery
 
-The form posts to `/api/contact`. A submission is reported as received only after delivery succeeds.
+The form first posts the visitor email to `/api/contact/otp`. The server rejects an invalid address, then emails a 6-digit code to that visitor. The enquiry is posted to `/api/contact` only after the visitor enters the correct code. A submission is reported as received only after delivery succeeds.
 
-Configure either path:
+Every accepted enquiry is emailed through Resend to `CONTACT_TO_EMAIL`, or to `sumit.chowdhary@spekkatech.com` when that variable is unset. OTP and enquiry mail both need `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`.
 
-1. Email through Resend: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL`
-2. An HTTPS webhook: `CONTACT_WEBHOOK_URL`
+If `CONTACT_WEBHOOK_URL` is also set, the same enquiry is posted to that HTTPS webhook after the email is sent. A webhook alone does not deliver the enquiry.
 
-If neither is configured, the form tells the visitor the message was not sent.
+If email sending is not configured, the form tells the visitor the message was not sent.
 
 The production origin is `https://spekkatech.com`. Set `NEXT_PUBLIC_SITE_URL` only when a build should publish a different origin.
 
 ## Continuous integration and deployment
 
-GitHub Actions runs lint, typecheck, and a production build on every push to `main` and on every pull request. The workflow is `.github/workflows/ci.yml`.
+GitHub Actions runs lint, typecheck, and a production build on every push to `main` and on every pull request. The workflow is `.github/workflows/ci.yml`. `npm run typecheck` runs `next typegen` first so Next.js route types such as `LayoutProps` exist before `tsc`.
 
 AWS Amplify deploys the site. `amplify.jsonc` tells Amplify to install with `npm ci` and build with the Next.js adapter. After the GitHub repository is connected to the Amplify app:
 
 - A push to `main` deploys the `production` environment, which serves `https://spekkatech.com`.
 - Other branches deploy to the `preview` environment.
 
-In the Amplify console, set `NEXT_PUBLIC_SITE_URL` to `https://spekkatech.com` for the production environment. Contact delivery still needs `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL`, or `CONTACT_WEBHOOK_URL`.
+In the Amplify console, set `NEXT_PUBLIC_SITE_URL` to `https://spekkatech.com` for the production environment. Contact OTP and enquiry mail still need `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`. Set `CONTACT_TO_EMAIL` only to override the default inbox. Set `CONTACT_WEBHOOK_URL` only when a webhook should also receive the enquiry.
 
 ## Brand
 

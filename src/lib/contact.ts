@@ -28,6 +28,11 @@ export type ContactErrors = Partial<Record<keyof ContactPayload, string>>;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+()\d][\d\s().-]{6,24}$/;
 
+export function isValidContactEmail(email: string) {
+  const value = email.trim();
+  return emailPattern.test(value) && value.length <= 160;
+}
+
 export function validateContact(input: Partial<ContactPayload>): ContactErrors {
   const errors: ContactErrors = {};
   const name = input.name?.trim() ?? "";
@@ -58,8 +63,18 @@ export function validateContact(input: Partial<ContactPayload>): ContactErrors {
   return errors;
 }
 
+/** Default inbox when CONTACT_TO_EMAIL is unset. Not a secret. */
+export const DEFAULT_CONTACT_TO_EMAIL = "sumit.chowdhary@spekkatech.com";
+
+export function contactRecipient() {
+  const configured = process.env.CONTACT_TO_EMAIL?.trim();
+  return configured || DEFAULT_CONTACT_TO_EMAIL;
+}
+
+export function contactEmailConfigured() {
+  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.CONTACT_FROM_EMAIL?.trim());
+}
+
 export function contactDeliveryConfigured() {
-  const resend = Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL && process.env.CONTACT_FROM_EMAIL);
-  const webhook = Boolean(process.env.CONTACT_WEBHOOK_URL);
-  return resend || webhook;
+  return contactEmailConfigured();
 }

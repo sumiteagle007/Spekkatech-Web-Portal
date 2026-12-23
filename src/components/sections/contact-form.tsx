@@ -26,14 +26,20 @@ const empty: ContactPayload = {
   website: "",
 };
 
+type FormErrors = ContactErrors & { otp?: string };
+
 export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
   const id = useId();
   const [values, setValues] = useState<ContactPayload>(empty);
-  const [errors, setErrors] = useState<ContactErrors>({});
+  const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [otp, setOtp] = useState("");
+  const [challenge, setChallenge] = useState("");
+  const [otpEmail, setOtpEmail] = useState("");
 
   const dark = tone === "dark";
+  const awaitingOtp = Boolean(challenge);
   const fieldClass = cn(
     "h-12 rounded-xl px-3.5 text-base md:text-[0.9375rem]",
     dark && "border-white/15 bg-white/[0.04] text-white placeholder:text-fog",
@@ -41,6 +47,37 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
 
   function update<K extends keyof ContactPayload>(key: K, value: ContactPayload[K]) {
     setValues((current) => ({ ...current, [key]: value }));
+    if (key === "email" && typeof value === "string" && value.trim().toLowerCase() !== otpEmail) {
+      setChallenge("");
+      setOtp("");
+      setOtpEmail("");
+    }
+  }
+
+  async function requestOtp() {
+    const response = await fetch("/api/contact/otp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: values.email, website: values.website }),
+    });
+    const data = (await response.json()) as {
+      ok?: boolean;
+      message?: string;
+      errors?: FormErrors;
+      challenge?: string;
+    };
+    if (!response.ok || !data.ok || !data.challenge) {
+      setErrors(data.errors ?? {});
+      setStatus("error");
+      setMessage(data.message ?? "The verification code could not be sent. Your message was not delivered.");
+      return false;
+    }
+    setChallenge(data.challenge);
+    setOtpEmail(values.email.trim().toLowerCase());
+    setOtp("");
+    setStatus("idle");
+    setMessage(data.message ?? "We sent a verification code to your email.");
+    return true;
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -56,12 +93,24 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
     setStatus("submitting");
     setMessage("");
     try {
+      if (!challenge || values.email.trim().toLowerCase() !== otpEmail) {
+        await requestOtp();
+        return;
+      }
+
+      if (!/^\d{6}$/.test(otp.trim())) {
+        setErrors({ otp: "Enter the 6-digit verification code." });
+        setStatus("error");
+        setMessage("Enter the verification code sent to your email before submitting this enquiry.");
+        return;
+      }
+
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, otp: otp.trim(), challenge }),
       });
-      const data = (await response.json()) as { ok?: boolean; message?: string; errors?: ContactErrors };
+      const data = (await response.json()) as { ok?: boolean; message?: string; errors?: FormErrors };
       if (!response.ok || !data.ok) {
         setErrors(data.errors ?? {});
         setStatus("error");
@@ -71,9 +120,30 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
       setStatus("success");
       setMessage(data.message ?? "Thank you. Your enquiry has been received.");
       setValues(empty);
+      setOtp("");
+      setChallenge("");
+      setOtpEmail("");
     } catch {
       setStatus("error");
       setMessage("The enquiry could not be sent. Check your connection and try again. Your message was not delivered.");
+    }
+  }
+
+  async function resendOtp() {
+    const nextErrors = validateContact(values);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setStatus("error");
+      setMessage("Please correct the highlighted fields.");
+      return;
+    }
+    setStatus("submitting");
+    setMessage("");
+    try {
+      await requestOtp();
+    } catch {
+      setStatus("error");
+      setMessage("The verification code could not be sent. Check your connection and try again.");
     }
   }
 
@@ -162,6 +232,23 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
             />
           </Field>
         </div>
+        {awaitingOtp && (
+          <div className="sm:col-span-2">
+            <Field id={`${id}-otp`} label="Verification code" error={errors.otp} dark={dark}>
+              <Input
+                id={`${id}-otp`}
+                name="otp"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                aria-invalid={Boolean(errors.otp)}
+                className={fieldClass}
+              />
+            </Field>
+          </div>
+        )}
       </div>
 
       <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
@@ -178,10 +265,20 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
 
       <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center">
         <button type="submit" disabled={status === "submitting"} className={ctaClass({ size: "lg", className: "disabled:opacity-70" })}>
-          {status === "submitting" ? "Sending…" : "Send enquiry"}
+          {status === "submitting" ? "Sending…" : awaitingOtp ? "Verify and send enquiry" : "Send verification code"}
         </button>
+        {awaitingOtp && (
+          <button
+            type="button"
+            disabled={status === "submitting"}
+            onClick={() => void resendOtp()}
+            className={cn("text-sm underline-offset-4 hover:underline", dark ? "text-fog" : "text-brand-slate")}
+          >
+            Resend code
+          </button>
+        )}
         <p className={cn("text-sm", dark ? "text-fog" : "text-brand-slate")}>
-          We use these details only to respond to your enquiry.
+          We email a verification code before sending your enquiry.
         </p>
       </div>
 
@@ -191,7 +288,7 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
             role={status === "error" ? "alert" : "status"}
             className={cn(
               "text-sm leading-relaxed",
-              status === "success" ? (dark ? "text-aqua" : "text-brand-teal") : "text-destructive",
+              status === "success" ? (dark ? "text-aqua" : "text-brand-teal") : status === "idle" ? (dark ? "text-aqua" : "text-brand-teal") : "text-destructive",
             )}
           >
             {message}

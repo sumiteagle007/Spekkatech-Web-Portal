@@ -1,62 +1,22 @@
-import { contactDeliveryConfigured, validateContact, type ContactPayload } from "@/lib/contact";
+import {
+  contactDeliveryConfigured,
+  contactRecipient,
+  validateContact,
+  type ContactPayload,
+} from "@/lib/contact";
+import { clientKey, rateLimited, sameOriginWrite } from "@/lib/contact-guard";
+import { verifyOtpChallenge } from "@/lib/contact-otp";
 
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const hits = new Map<string, number[]>();
+type ContactRequest = Partial<ContactPayload> & {
+  otp?: string;
+  challenge?: string;
+};
 
-function clientKey(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "unknown";
-}
-
-function rateLimited(key: string) {
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_PER_WINDOW) {
-    hits.set(key, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(key, recent);
-  return false;
-}
-
-function sameOriginWrite(request: Request) {
-  const site = request.headers.get("sec-fetch-site");
-  if (!site) return true;
-  return site === "same-origin" || site === "none";
-}
-
-async function deliver(payload: ContactPayload) {
-  const summary = [
-    `Name: ${payload.name}`,
-    `Email: ${payload.email}`,
-    `Company: ${payload.company}`,
-    `Phone: ${payload.phone || "Not provided"}`,
-    `Area of interest: ${payload.interest}`,
-    "",
-    payload.message,
-  ].join("\n");
-
-  const webhook = process.env.CONTACT_WEBHOOK_URL;
-  if (webhook) {
-    const url = new URL(webhook);
-    if (url.protocol !== "https:") {
-      throw new Error("Webhook must use HTTPS.");
-    }
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ source: "spekka-website", ...payload, website: undefined }),
-    });
-    if (!response.ok) throw new Error("Webhook delivery failed.");
-    return;
-  }
-
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !to || !from) {
+async function sendEmail(payload: ContactPayload, summary: string) {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.CONTACT_FROM_EMAIL?.trim();
+  const to = contactRecipient();
+  if (!apiKey || !from) {
     throw new Error("Contact delivery is not configured.");
   }
 
@@ -77,21 +37,52 @@ async function deliver(payload: ContactPayload) {
   if (!response.ok) throw new Error("Email delivery failed.");
 }
 
+async function sendWebhook(payload: ContactPayload) {
+  const webhook = process.env.CONTACT_WEBHOOK_URL?.trim();
+  if (!webhook) return;
+
+  const url = new URL(webhook);
+  if (url.protocol !== "https:") {
+    throw new Error("Webhook must use HTTPS.");
+  }
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ source: "spekka-website", ...payload, website: undefined }),
+  });
+  if (!response.ok) throw new Error("Webhook delivery failed.");
+}
+
+async function deliver(payload: ContactPayload) {
+  const summary = [
+    `Name: ${payload.name}`,
+    `Email: ${payload.email}`,
+    `Company: ${payload.company}`,
+    `Phone: ${payload.phone || "Not provided"}`,
+    `Area of interest: ${payload.interest}`,
+    "",
+    payload.message,
+  ].join("\n");
+
+  await sendEmail(payload, summary);
+  await sendWebhook(payload);
+}
+
 export async function POST(request: Request) {
   if (!sameOriginWrite(request)) {
     return Response.json({ ok: false, message: "This request could not be accepted." }, { status: 403 });
   }
 
-  if (rateLimited(clientKey(request))) {
+  if (rateLimited(`contact:${clientKey(request)}`, 5)) {
     return Response.json(
       { ok: false, message: "Too many enquiries from this connection. Please wait a few minutes and try again." },
       { status: 429 },
     );
   }
 
-  let body: Partial<ContactPayload>;
+  let body: ContactRequest;
   try {
-    body = (await request.json()) as Partial<ContactPayload>;
+    body = (await request.json()) as ContactRequest;
   } catch {
     return Response.json({ ok: false, message: "The enquiry could not be read." }, { status: 400 });
   }
@@ -117,9 +108,23 @@ export async function POST(request: Request) {
     );
   }
 
+  const email = body.email!.trim();
+  const otp = body.otp?.trim() ?? "";
+  const challenge = body.challenge?.trim() ?? "";
+  if (!otp || !challenge || !verifyOtpChallenge(email, otp, challenge)) {
+    return Response.json(
+      {
+        ok: false,
+        message: "Enter the verification code sent to your email before submitting this enquiry.",
+        errors: { otp: "Enter the 6-digit verification code." },
+      },
+      { status: 400 },
+    );
+  }
+
   const payload: ContactPayload = {
     name: body.name!.trim(),
-    email: body.email!.trim(),
+    email,
     company: body.company!.trim(),
     phone: body.phone?.trim() ?? "",
     interest: body.interest!.trim(),

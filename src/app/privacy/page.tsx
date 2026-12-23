@@ -21,8 +21,9 @@ export default function PrivacyPage() {
           <h2>Information you send us</h2>
           <p>
             When you use the contact form, we receive the name, business email, company, phone number, area of interest
-            and project description you choose to provide. We use that information only to respond to your enquiry and to
-            discuss the work you have described.
+            and project description you choose to provide. We email a verification code to that business email before the
+            enquiry is accepted. We use that information only to respond to your enquiry and to discuss the work you have
+            described.
           </p>
           <h2>What we do not do</h2>
           <p>
