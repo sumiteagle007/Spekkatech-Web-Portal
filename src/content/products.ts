@@ -101,9 +101,9 @@ export const products: Product[] = [
       captions: "/products/karyahr.vtt",
       title: "KaryaHR product overview",
       description:
-        "A KaryaHR walkthrough using fictional Cedar and Pine Logistics records, covering the org chart, duty-window attendance, breaks, leave inbox, and India payroll.",
+        "A KaryaHR walkthrough using fictional Cedar and Pine Logistics records, covering the dashboard, directory, duty window, breaks, leave inbox, payroll lock, and workspace security.",
       caption: "KaryaHR overview with fictional Cedar & Pine Logistics records. No live employee data.",
-      duration: "PT64S",
+      duration: "PT65S",
     },
   },
   {
@@ -175,9 +175,9 @@ export const products: Product[] = [
       captions: "/products/absquarehr.vtt",
       title: "ABsquareHR product overview",
       description:
-        "An ABsquareHR walkthrough using fictional demo records, covering the ABsquare workspace, shifts, PHI-free SOW production, earned hours, payroll lock, and recruitment.",
+        "An ABsquareHR walkthrough using fictional demo records, covering overnight duty, the HRMS sweep, the source SOW catalog, earned hours, and PHI-free production governance.",
       caption: "ABsquareHR overview with fictional demo records. No live employee or patient data.",
-      duration: "PT64S",
+      duration: "PT70S",
     },
   },
   {
