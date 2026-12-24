@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ctaClass } from "@/components/ui/cta";
+import { productDemoPrefill } from "@/content/products";
 import { interestOptions, validateContact, type ContactErrors, type ContactPayload } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +32,13 @@ type FormErrors = ContactErrors & { otp?: string };
 
 export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
   const id = useId();
-  const [values, setValues] = useState<ContactPayload>(empty);
+  const searchParams = useSearchParams();
+  const prefill = productDemoPrefill(searchParams.get("product"));
+  const [values, setValues] = useState<ContactPayload>(() => ({
+    ...empty,
+    interest: prefill?.interest ?? "",
+    message: prefill?.message ?? "",
+  }));
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [message, setMessage] = useState("");

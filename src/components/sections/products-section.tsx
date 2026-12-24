@@ -6,7 +6,8 @@ import { ReviewNote, StatusTag } from "@/components/ui/status-tag";
 import { platformAreas, products } from "@/content/products";
 
 export function ProductsSection() {
-  const product = products[0];
+  const rcm = products.find((product) => product.slug === "rcm-service-application") ?? products[0];
+  const hrProducts = products.filter((product) => product.slug === "karyahr" || product.slug === "absquarehr");
 
   return (
     <Section id="products" labelledBy="products-heading">
@@ -25,15 +26,39 @@ export function ProductsSection() {
           </div>
           <Reveal className="lg:col-span-5" delay={0.12}>
             <p className="lede text-brand-slate">
-              Proprietary platforms sit alongside the solutions we engineer. The showcase below is ready for each product
-              Spekka Technologies chooses to present.
+              KaryaHR, ABsquareHR, and the RCM service application sit alongside the solutions we engineer.
             </p>
           </Reveal>
         </div>
 
-        <Reveal className="mt-14 lg:mt-20">
+        <div className="mt-14 grid gap-4 lg:mt-20 lg:grid-cols-2">
+          {hrProducts.map((product) => (
+            <Reveal key={product.slug} className="rounded-[1.5rem] border border-line bg-mist p-7 sm:p-8">
+              <div className="flex flex-wrap items-center gap-3">
+                <StatusTag status={product.status} />
+                <span className="font-mono text-[0.6875rem] tracking-[0.14em] text-brand-slate uppercase">
+                  {product.category}
+                </span>
+              </div>
+              <h3 className="mt-5 font-display text-2xl font-semibold tracking-[-0.025em] text-ink">{product.name}</h3>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-brand-slate">{product.positioning}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Cta href={`/products#${product.slug}`} variant="ink" size="sm">
+                  Explore Product
+                </Cta>
+                {product.demoHref && (
+                  <Cta href={product.demoHref} variant="outline" size="sm">
+                    Request Demo
+                  </Cta>
+                )}
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal className="mt-6">
           <article
-            id={product.slug}
+            id={rcm.slug}
             className="on-dark relative overflow-hidden rounded-[2rem] bg-ink text-white"
           >
             <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -45,14 +70,14 @@ export function ProductsSection() {
             <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
               <div className="lg:col-span-5">
                 <div className="flex flex-wrap items-center gap-3">
-                  <StatusTag status={product.status} tone="dark" />
-                  <span className="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">{product.category}</span>
+                  <StatusTag status={rcm.status} tone="dark" />
+                  <span className="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">{rcm.category}</span>
                 </div>
-                <h3 className="display-3 mt-6">{product.name}</h3>
-                <p className="mt-4 text-lg leading-relaxed text-white/90">{product.positioning}</p>
-                <p className="mt-4 text-[0.9375rem] leading-relaxed text-fog">{product.description}</p>
+                <h3 className="display-3 mt-6">{rcm.name}</h3>
+                <p className="mt-4 text-lg leading-relaxed text-white/90">{rcm.positioning}</p>
+                <p className="mt-4 text-[0.9375rem] leading-relaxed text-fog">{rcm.description}</p>
                 <ul className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                  {product.capabilities.slice(0, 4).map((cap) => (
+                  {rcm.capabilities.slice(0, 4).map((cap) => (
                     <li key={cap.title} className="flex gap-3 text-sm text-white/85">
                       <span className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-aqua" aria-hidden />
                       <span>
@@ -61,14 +86,14 @@ export function ProductsSection() {
                     </li>
                   ))}
                 </ul>
-                {!product.capabilitiesConfirmed && (
+                {!rcm.capabilitiesConfirmed && (
                   <ReviewNote tone="dark" className="mt-5">
                     Capability areas describe the revenue cycle stages this application addresses and should be confirmed
                     against the current release.
                   </ReviewNote>
                 )}
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Cta href={`/products#${product.slug}`} variant="light">
+                  <Cta href={`/products#${rcm.slug}`} variant="light">
                     Explore Product
                   </Cta>
                   <Cta href="/contact" variant="ghost-dark">
