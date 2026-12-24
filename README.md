@@ -31,6 +31,8 @@ Most copy lives in `src/content`:
 - `solutions.ts` — set `status` to `"available"` once an offering is confirmed
 - `products.ts`, `industries.ts`, `innovation.ts`, `insights.ts`, `company.ts`
 
+KaryaHR and ABsquareHR overview videos live in `public/products`. Rebuild them with `python3 scripts/render-product-videos.py` (needs Python Pillow and ffmpeg). The videos use fictional sample records only.
+
 While `reviewMode` is `true`, unconfirmed categories are labeled Proposed. Set it to `false` after the content has been confirmed.
 
 The official logo is `public/brand/spekka-logo.png`, trimmed from the supplied artwork and otherwise unchanged.

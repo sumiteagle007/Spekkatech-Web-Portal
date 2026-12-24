@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { Reveal, SplitText } from "@/components/motion/reveal";
 import { ContactForm } from "@/components/sections/contact-form";
 import { Eyebrow, Section } from "@/components/ui/section";
@@ -50,7 +52,9 @@ export function ContactSection({ compact = false, page = false }: { compact?: bo
           )}
         </div>
         <Reveal className="rounded-[1.75rem] border border-white/10 bg-white/[0.03] p-5 sm:p-8 lg:col-span-7">
-          <ContactForm tone="dark" />
+          <Suspense fallback={<p className="text-sm text-fog">Loading the enquiry form.</p>}>
+            <ContactForm tone="dark" />
+          </Suspense>
         </Reveal>
       </div>
     </Section>

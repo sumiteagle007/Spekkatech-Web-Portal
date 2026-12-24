@@ -176,6 +176,12 @@
   p {
     text-wrap: pretty;
   }
+  video::cue {
+    background-color: rgb(11 18 32 / 0.82);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
 }
 
 @layer components {

@@ -35,6 +35,9 @@ export const metadata: Metadata = {
     "healthcare automation",
     "revenue cycle management",
     "RCM",
+    "KaryaHR",
+    "ABsquareHR",
+    "HR technology",
   ],
   openGraph: {
     title: `${site.name} | ${site.tagline.replace(/\.$/, "")}`,
