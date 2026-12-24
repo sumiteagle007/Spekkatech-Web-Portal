@@ -1,25 +1,29 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.500
+00:00:00.000 --> 00:00:06.000
 KaryaHR. HRMS and India payroll for growing companies
 
 2
-00:00:04.500 --> 00:00:09.500
-Employee records. Fictional workspace: Cedar & Pine Logistics
+00:00:06.000 --> 00:00:14.000
+Org chart. Reporting lines from fictional Cedar and Pine records
 
 3
-00:00:09.500 --> 00:00:15.000
-Attendance and leave. GPS punch, shifts, and leave in one ledger
+00:00:14.000 --> 00:00:24.000
+Duty-window attendance. Punches attach to the assigned shift window
 
 4
-00:00:15.000 --> 00:00:20.500
-India payroll. Dry-run, statutory deductions, and payslips
+00:00:24.000 --> 00:00:32.000
+Breaks. Start and end breaks inside the duty window
 
 5
-00:00:20.500 --> 00:00:25.500
-Hiring to exit. Recruitment, onboarding, expenses, and F&F
+00:00:32.000 --> 00:00:42.000
+Leave inbox. Leave requests wait for an approver decision
 
 6
-00:00:25.500 --> 00:00:30.000
+00:00:42.000 --> 00:00:54.000
+India payroll. Dry-run statutory deductions, then lock the run
+
+7
+00:00:54.000 --> 00:01:04.000
 Request a KaryaHR demo. spekkatech.com/contact?product=karyahr

@@ -77,7 +77,7 @@ export function ProductsSection() {
                 <p className="mt-4 text-lg leading-relaxed text-white/90">{rcm.positioning}</p>
                 <p className="mt-4 text-[0.9375rem] leading-relaxed text-fog">{rcm.description}</p>
                 <ul className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                  {rcm.capabilities.slice(0, 4).map((cap) => (
+                  {rcm.highlights.slice(0, 4).map((cap) => (
                     <li key={cap.title} className="flex gap-3 text-sm text-white/85">
                       <span className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-aqua" aria-hidden />
                       <span>

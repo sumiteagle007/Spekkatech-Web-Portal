@@ -4,7 +4,7 @@ import { ProductVideo } from "@/components/sections/product-video";
 import { RcmPreview } from "@/components/sections/rcm-preview";
 import { Cta, TextLink } from "@/components/ui/cta";
 import { ReviewNote, StatusTag } from "@/components/ui/status-tag";
-import { platformAreas, products } from "@/content/products";
+import { comparisonCallout, platformAreas, products } from "@/content/products";
 import { productsJsonLd } from "@/lib/product-jsonld";
 import { pageMeta, serializeJsonLd } from "@/lib/seo";
 
@@ -28,60 +28,74 @@ export default function ProductsPage() {
         <div className="container-x space-y-10">
           {products.map((product) => (
             <article key={product.slug} id={product.slug} className="scroll-mt-32 overflow-hidden rounded-[2rem] border border-line">
-              <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:p-12">
-                <div className={product.video ? "lg:col-span-12" : "lg:col-span-5"}>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <StatusTag status={product.status} />
-                    <span className="font-mono text-[0.6875rem] tracking-[0.14em] text-brand-slate uppercase">
-                      {product.category}
-                    </span>
-                  </div>
-                  <h2 className="display-3 mt-5 text-ink">{product.name}</h2>
-                  <p className="mt-4 text-lg leading-relaxed text-ink">{product.positioning}</p>
-                  <p className="mt-4 max-w-3xl text-[0.9375rem] leading-relaxed text-brand-slate">{product.description}</p>
-                  {product.video && (
-                    <div className="mt-8">
-                      <ProductVideo
-                        src={product.video.src}
-                        poster={product.video.poster}
-                        captions={product.video.captions}
-                        title={product.video.title}
-                      />
-                    </div>
-                  )}
-                  {product.reviewNote && <ReviewNote className="mt-5">{product.reviewNote}</ReviewNote>}
-                  <div className="mt-8">
-                    <Cta href={product.demoHref ?? "/contact"}>{product.demoLabel ?? "Let’s Talk"}</Cta>
-                  </div>
+              <div className="p-6 sm:p-10 lg:p-12">
+                <div className="flex flex-wrap items-center gap-3">
+                  <StatusTag status={product.status} />
+                  <span className="rounded-full border border-line bg-mist px-3 py-1 font-mono text-[0.6875rem] tracking-[0.14em] text-brand-slate uppercase">
+                    {product.badge}
+                  </span>
                 </div>
-                {!product.video && (
-                  <div className="on-dark rounded-[1.5rem] bg-ink p-3 sm:p-4 lg:col-span-7">
-                    <RcmPreview />
-                  </div>
-                )}
-              </div>
-              <div className="border-t border-line bg-mist p-6 sm:p-10">
-                <h3 className="font-display text-xl font-semibold tracking-[-0.025em] text-ink">Key capabilities</h3>
+                <h2 className="display-3 mt-5 text-ink">{product.headline}</h2>
+                <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink">{product.positioning}</p>
+                <p className="mt-4 max-w-3xl text-[0.9375rem] leading-relaxed text-brand-slate">{product.description}</p>
+                {product.reviewNote && <ReviewNote className="mt-5">{product.reviewNote}</ReviewNote>}
+
+                <h3 className="mt-10 font-display text-xl font-semibold tracking-[-0.025em] text-ink">Feature highlights</h3>
                 {!product.capabilitiesConfirmed && (
                   <ReviewNote className="mt-3">
                     These capability areas follow the stages of the revenue cycle and should be confirmed against the
                     current release before they are treated as a feature list.
                   </ReviewNote>
                 )}
-                <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {product.capabilities.map((cap) => (
-                    <li key={cap.title} className="rounded-2xl border border-line bg-white p-5">
-                      <h4 className="font-display text-base font-semibold tracking-[-0.02em] text-ink">{cap.title}</h4>
-                      <p className="mt-2 text-sm leading-relaxed text-brand-slate">{cap.text}</p>
+                <ul className="mt-6 grid gap-4 md:grid-cols-2">
+                  {product.highlights.map((item) => (
+                    <li key={item.title} className="rounded-2xl border border-line bg-mist p-5">
+                      <h4 className="font-display text-base font-semibold tracking-[-0.02em] text-ink">{item.title}</h4>
+                      <p className="mt-2 text-sm leading-relaxed text-brand-slate">{item.text}</p>
                     </li>
                   ))}
                 </ul>
-                <TextLink href={`/solutions/${product.relatedSolution}`} className="mt-8">
-                  Related solution
-                </TextLink>
+
+                <h3 className="mt-10 font-display text-xl font-semibold tracking-[-0.025em] text-ink">How it fits the work</h3>
+                <ul className="mt-6 grid gap-4 md:grid-cols-3">
+                  {product.pillars.map((pillar) => (
+                    <li key={pillar.title} className="rounded-2xl border border-line p-5">
+                      <h4 className="font-display text-base font-semibold tracking-[-0.02em] text-ink">{pillar.title}</h4>
+                      <p className="mt-2 text-sm leading-relaxed text-brand-slate">{pillar.text}</p>
+                    </li>
+                  ))}
+                </ul>
+
+                {product.video ? (
+                  <div className="mt-10">
+                    <ProductVideo
+                      src={product.video.src}
+                      poster={product.video.poster}
+                      captions={product.video.captions}
+                      title={product.video.title}
+                      caption={product.video.caption}
+                    />
+                  </div>
+                ) : (
+                  <div className="on-dark mt-10 rounded-[1.5rem] bg-ink p-3 sm:p-4">
+                    <RcmPreview />
+                  </div>
+                )}
+
+                <div className="mt-8 flex flex-wrap items-center gap-4">
+                  <Cta href={product.demoHref ?? "/contact"}>{product.demoLabel ?? "Let’s Talk"}</Cta>
+                  <TextLink href={`/solutions/${product.relatedSolution}`}>Related solution</TextLink>
+                </div>
               </div>
             </article>
           ))}
+
+          <aside className="rounded-[1.5rem] border border-line bg-mist p-7 sm:p-8">
+            <p className="text-lg leading-relaxed text-ink">{comparisonCallout.text}</p>
+            <div className="mt-6">
+              <Cta href={comparisonCallout.href}>{comparisonCallout.cta}</Cta>
+            </div>
+          </aside>
 
           <div className="grid gap-4 md:grid-cols-2">
             {platformAreas.map((area) => (

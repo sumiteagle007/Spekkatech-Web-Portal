@@ -3,11 +3,13 @@ export function ProductVideo({
   poster,
   captions,
   title,
+  caption,
 }: {
   src: string;
   poster: string;
   captions: string;
   title: string;
+  caption: string;
 }) {
   return (
     <figure className="overflow-hidden rounded-[1.5rem] border border-line bg-ink">
@@ -25,9 +27,7 @@ export function ProductVideo({
         <track kind="captions" src={captions} srcLang="en" label="English" default />
         Your browser does not support embedded video. Download the overview from {src}.
       </video>
-      <figcaption className="border-t border-white/10 px-4 py-3 text-sm text-fog">
-        {title}. Sample records in the video are fictional.
-      </figcaption>
+      <figcaption className="border-t border-white/10 px-4 py-3 text-sm text-fog">{caption}</figcaption>
     </figure>
   );
 }

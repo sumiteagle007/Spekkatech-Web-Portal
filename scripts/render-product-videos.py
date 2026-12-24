@@ -9,7 +9,7 @@ Uses only fictional demo names. Rebuild with:
 from __future__ import annotations
 
 import math
-import shutil
+import os
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -20,7 +20,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public" / "products"
 W, H = 1920, 1080
-FPS = 24
+FPS = 30
+DURATION = 64.0
 
 FONT_REG = "/usr/share/fonts/truetype/macos/Inter-Regular.ttf"
 FONT_MED = "/usr/share/fonts/truetype/macos/Inter-Medium.ttf"
@@ -35,14 +36,11 @@ def font(path: str, size: int) -> ImageFont.FreeTypeFont:
 F = {
     "r18": font(FONT_REG, 18),
     "r22": font(FONT_REG, 22),
-    "r26": font(FONT_REG, 26),
     "m20": font(FONT_MED, 20),
     "m24": font(FONT_MED, 24),
     "m28": font(FONT_MED, 28),
     "s28": font(FONT_SEM, 28),
     "s36": font(FONT_SEM, 36),
-    "s48": font(FONT_SEM, 48),
-    "b56": font(FONT_BLD, 56),
     "b72": font(FONT_BLD, 72),
     "b92": font(FONT_BLD, 92),
 }
@@ -80,10 +78,10 @@ class Theme:
     brand: tuple[int, int, int]
     accent: tuple[int, int, int]
     card: tuple[int, int, int]
-    line: tuple[int, int, int]
     demo_org: str
     people: list[tuple[str, str, str]]
     scenes: list[tuple[float, str, str]]
+    music: tuple[int, int, int]
 
 
 KARYA = Theme(
@@ -96,7 +94,6 @@ KARYA = Theme(
     brand=(99, 102, 241),
     accent=(34, 211, 238),
     card=(255, 255, 255),
-    line=(226, 232, 240),
     demo_org="Cedar & Pine Logistics",
     people=[
         ("Leela Nair", "People Operations", "Bengaluru"),
@@ -106,12 +103,14 @@ KARYA = Theme(
     ],
     scenes=[
         (0.0, "KaryaHR", "HRMS and India payroll for growing companies"),
-        (4.5, "Employee records", "Fictional workspace: Cedar & Pine Logistics"),
-        (9.5, "Attendance and leave", "GPS punch, shifts, and leave in one ledger"),
-        (15.0, "India payroll", "Dry-run, statutory deductions, and payslips"),
-        (20.5, "Hiring to exit", "Recruitment, onboarding, expenses, and F&F"),
-        (25.5, "Request a KaryaHR demo", "spekkatech.com/contact?product=karyahr"),
+        (6.0, "Org chart", "Reporting lines from fictional Cedar and Pine records"),
+        (14.0, "Duty-window attendance", "Punches attach to the assigned shift window"),
+        (24.0, "Breaks", "Start and end breaks inside the duty window"),
+        (32.0, "Leave inbox", "Leave requests wait for an approver decision"),
+        (42.0, "India payroll", "Dry-run statutory deductions, then lock the run"),
+        (54.0, "Request a KaryaHR demo", "spekkatech.com/contact?product=karyahr"),
     ],
+    music=(196, 247, 294),
 )
 
 ABSQUARE = Theme(
@@ -124,7 +123,6 @@ ABSQUARE = Theme(
     brand=(7, 20, 38),
     accent=(240, 68, 25),
     card=(255, 255, 255),
-    line=(234, 223, 212),
     demo_org="ABsquare demo workspace",
     people=[
         ("Kiran Shah", "HR Business Partner", "Mumbai"),
@@ -134,24 +132,15 @@ ABSQUARE = Theme(
     ],
     scenes=[
         (0.0, "ABsquareHR", "People operations for ABsquare Solutions"),
-        (4.5, "ABsquare workspace", "Fictional demo records, not live employee data"),
-        (9.5, "Shifts and rosters", "Fixed, night, and rotational schedules"),
-        (15.0, "Payroll lock", "Review a dry-run, then approve and finalize"),
-        (20.5, "Talent pipeline", "Requisitions, interviews, and offer letters"),
-        (25.5, "Request an ABsquareHR demo", "spekkatech.com/contact?product=absquarehr"),
+        (6.0, "ABsquare workspace", "Fictional demo records, not live employee data"),
+        (14.0, "Shifts and rosters", "Fixed, night, and rotational schedules"),
+        (24.0, "Production SOW", "Assigned statements of work and earned hours"),
+        (36.0, "Payroll lock", "Review a dry-run, then approve and finalize"),
+        (46.0, "Talent pipeline", "Requisitions, interviews, and offer letters"),
+        (54.0, "Request an ABsquareHR demo", "spekkatech.com/contact?product=absquarehr"),
     ],
+    music=(174, 220, 261),
 )
-
-
-def scene_at(theme: Theme, t: float) -> tuple[int, float, str, str]:
-    idx = 0
-    for i, (start, _, _) in enumerate(theme.scenes):
-        if t >= start:
-            idx = i
-    start, title, caption = theme.scenes[idx]
-    local = t - start
-    return idx, local, title, caption
-
 
 _BG_CACHE: dict[str, Image.Image] = {}
 
@@ -166,8 +155,7 @@ def base_bg(theme: Theme) -> Image.Image:
         draw.line((0, y, W, y), fill=mix(theme.bg, theme.bg2, y / (H - 1)))
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    glow = theme.accent + (48,)
-    od.ellipse((1180, -80, 1980, 620), fill=glow)
+    od.ellipse((1180, -80, 1980, 620), fill=theme.accent + (48,))
     od.ellipse((-220, 620, 720, 1280), fill=theme.brand + (36,))
     img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
     _BG_CACHE[theme.name] = img
@@ -183,72 +171,167 @@ def paint_bg(img: Image.Image, theme: Theme, t: float) -> None:
     img.paste(Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB"))
 
 
+def scene_at(theme: Theme, t: float) -> tuple[int, float, str, str]:
+    idx = 0
+    for i, (start, _, _) in enumerate(theme.scenes):
+        if t >= start:
+            idx = i
+    start, title, caption = theme.scenes[idx]
+    return idx, t - start, title, caption
+
+
 def draw_chrome(draw: ImageDraw.ImageDraw, theme: Theme, title: str) -> None:
     rounded(draw, (80, 70, 1840, 1010), 36, theme.surface, outline=mix(theme.surface, theme.ink, 0.12), width=2)
     text(draw, (120, 100), theme.name, F["s36"], theme.ink)
     text(draw, (120, 150), title, F["m24"], theme.muted)
     pill = theme.accent if theme.name == "ABsquareHR" else theme.brand
     rounded(draw, (1540, 108, 1788, 156), 24, pill)
-    text(draw, (1570, 118), "Fictional demo", F["m20"], (255, 255, 255) if theme.name == "ABsquareHR" else (15, 23, 42))
+    label_ink = (255, 255, 255) if theme.name == "ABsquareHR" else (15, 23, 42)
+    text(draw, (1570, 118), "Fictional demo", F["m20"], label_ink)
 
 
 def draw_title(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
     a = ease(local / 0.8)
     y = int(lerp(430, 390, a))
     text(draw, (160, y), theme.name, F["b92"], theme.ink)
-    subtitle = theme.scenes[0][2]
-    text(draw, (160, y + 120), subtitle, F["s36"], theme.muted)
-    bar_w = int(lerp(0, 280, a))
-    draw.rectangle((160, y + 190, 160 + bar_w, y + 198), fill=theme.accent)
+    text(draw, (160, y + 120), theme.scenes[0][2], F["s36"], theme.muted)
+    draw.rectangle((160, y + 190, 160 + int(lerp(0, 280, a)), y + 198), fill=theme.accent)
     text(draw, (160, 860), "Marketing preview  ·  sample data only", F["m24"], theme.muted)
 
 
 def draw_people(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
     draw_chrome(draw, theme, theme.demo_org)
-    headers = ["Name", "Role", "Location", "Status"]
-    xs = [140, 560, 1040, 1460]
-    for x, h in zip(xs, headers):
-        text(draw, (x, 230), h, F["m20"], theme.muted)
     for i, (name, role, city) in enumerate(theme.people):
         appear = ease((local - i * 0.18) / 0.45)
         if appear <= 0:
             continue
-        y = 290 + i * 140
-        card = mix(theme.surface, theme.card, 0.08 + 0.06 * appear)
-        rounded(draw, (120, y, 1800, y + 120), 22, card)
-        text(draw, (140, y + 28), name, F["s28"], theme.ink)
-        text(draw, (140, y + 70), "EMP-10" + str(i + 21), F["r18"], theme.muted)
-        text(draw, (560, y + 42), role, F["m24"], theme.ink)
-        text(draw, (1040, y + 42), city, F["m24"], theme.ink)
-        status_color = theme.accent if i != 2 else theme.brand
-        rounded(draw, (1460, y + 38, 1620, y + 82), 18, status_color)
-        text(draw, (1484, y + 46), "Active", F["m20"], (255, 255, 255) if theme.name == "ABsquareHR" or i == 2 else (15, 23, 42))
+        y = 230 + i * 170
+        rounded(draw, (120, y, 1800, y + 146), 22, mix(theme.surface, theme.card, 0.08))
+        text(draw, (160, y + 32), name, F["s28"], theme.ink)
+        text(draw, (160, y + 82), "EMP-10" + str(i + 21), F["r18"], theme.muted)
+        text(draw, (700, y + 52), role, F["m24"], theme.ink)
+        text(draw, (1180, y + 52), city, F["m24"], theme.ink)
+        rounded(draw, (1540, y + 48, 1700, y + 96), 18, theme.accent)
+        active_ink = (255, 255, 255) if theme.name == "ABsquareHR" else (15, 23, 42)
+        text(draw, (1564, y + 58), "Active", F["m20"], active_ink)
 
 
-def draw_attendance_karya(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
-    draw_chrome(draw, theme, "Attendance and leave")
-    rounded(draw, (120, 220, 900, 940), 28, mix(theme.surface, (255, 255, 255), 0.06))
-    text(draw, (160, 260), "Leela Nair  ·  Bengaluru branch", F["s28"], theme.ink)
-    text(draw, (160, 310), "GPS geofence  ·  selfie punch", F["m24"], theme.muted)
-    cx, cy, r = 510, 560, 150
-    draw.ellipse((cx - r, cy - r, cx + r, cy + r), outline=theme.accent, width=6)
-    pulse = 18 * abs(math.sin(local * 2.2))
-    draw.ellipse((cx - 18 - pulse, cy - 18 - pulse, cx + 18 + pulse, cy + 18 + pulse), fill=theme.brand)
-    text(draw, (360, 760), "Inside geofence", F["s28"], theme.accent)
-    text(draw, (360, 810), "Punch queued for sync", F["m24"], theme.muted)
+def draw_org_chart(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
+    draw_chrome(draw, theme, "Org chart")
+    nodes = [
+        (760, 230, "Leela Nair", "People Operations"),
+        (280, 520, "Arjun Patel", "Warehouse Lead"),
+        (760, 520, "Sana Qureshi", "Finance Partner"),
+        (1240, 520, "Rohit Sen", "Shift Supervisor"),
+        (280, 780, "Meera Iyer", "Picker"),
+        (1240, 780, "Kabir Das", "Loader"),
+    ]
+    links = [(0, 1), (0, 2), (0, 3), (1, 4), (3, 5)]
+    for a, b in links:
+        x1, y1 = nodes[a][0] + 200, nodes[a][1] + 110
+        x2, y2 = nodes[b][0] + 200, nodes[b][1]
+        draw.line((x1, y1, x2, y2), fill=theme.accent, width=4)
+    for i, (x, y, name, role) in enumerate(nodes):
+        if ease((local - i * 0.12) / 0.4) <= 0:
+            continue
+        rounded(draw, (x, y, x + 400, y + 110), 20, mix(theme.surface, theme.card, 0.1))
+        text(draw, (x + 24, y + 22), name, F["s28"], theme.ink)
+        text(draw, (x + 24, y + 64), role, F["m20"], theme.muted)
 
-    rounded(draw, (960, 220, 1800, 940), 28, mix(theme.surface, (255, 255, 255), 0.06))
-    text(draw, (1000, 260), "Leave ledger", F["s28"], theme.ink)
-    rows = [("Casual leave", "2.0 days", "Approved"), ("Sick leave", "1.0 day", "Pending"), ("Earned leave", "6.5 days", "Balance")]
-    for i, (kind, qty, state) in enumerate(rows):
-        y = 340 + i * 160
-        rounded(draw, (1000, y, 1760, y + 130), 20, mix(theme.surface, theme.card, 0.08))
-        text(draw, (1030, y + 28), kind, F["s28"], theme.ink)
-        text(draw, (1030, y + 74), qty, F["m24"], theme.muted)
-        text(draw, (1540, y + 48), state, F["m24"], theme.accent)
+
+def draw_duty_window(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
+    draw_chrome(draw, theme, "Duty-window attendance")
+    rounded(draw, (140, 230, 1780, 430), 24, mix(theme.surface, theme.card, 0.08))
+    text(draw, (180, 270), "Leela Nair  ·  Night shift 22:00–06:00", F["s36"], theme.ink)
+    text(draw, (180, 340), "Duty window opens 20:00 and closes 10:00 the next morning.", F["m24"], theme.muted)
+    hours = ["20:00", "22:00", "00:00", "06:00", "10:00"]
+    for i, label in enumerate(hours):
+        x = 180 + i * 310
+        fill = theme.accent if i in (1, 2, 3) else mix(theme.surface, theme.ink, 0.12)
+        rounded(draw, (x, 500, x + 260, 620), 18, fill)
+        ink = (15, 23, 42) if i in (1, 2, 3) else theme.muted
+        text(draw, (x + 70, 540), label, F["s28"], ink)
+    punch = "Punch In recorded inside the duty window" if local > 1.2 else "Waiting for punch"
+    text(draw, (180, 700), punch, F["s36"], theme.ink)
+    text(draw, (180, 770), "GPS geofence  ·  selfie capture  ·  fictional Bengaluru branch", F["m24"], theme.muted)
+    text(draw, (180, 850), "A punch after midnight stays on the overnight duty date.", F["m24"], theme.muted)
 
 
-def draw_shifts_absquare(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
+def draw_breaks(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
+    draw_chrome(draw, theme, "Breaks")
+    rows = [
+        ("Leela Nair", "Tea break", "12 min", "Closed"),
+        ("Arjun Patel", "Meal break", "28 min", "In progress" if local < 3 else "Closed"),
+        ("Rohit Sen", "Short break", "8 min", "Closed"),
+    ]
+    for i, (name, kind, duration, state) in enumerate(rows):
+        y = 240 + i * 200
+        rounded(draw, (140, y, 1780, y + 170), 24, mix(theme.surface, theme.card, 0.08))
+        text(draw, (180, y + 36), name, F["s36"], theme.ink)
+        text(draw, (180, y + 96), kind, F["m24"], theme.muted)
+        text(draw, (900, y + 64), duration, F["s28"], theme.ink)
+        text(draw, (1400, y + 64), state, F["s28"], theme.accent)
+    text(draw, (180, 880), "An open break closes when the duty window ends.", F["m24"], theme.muted)
+
+
+def draw_leave_inbox(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
+    draw_chrome(draw, theme, "Leave inbox")
+    items = [
+        ("Sana Qureshi", "Casual leave  ·  2 days", "Pending"),
+        ("Arjun Patel", "Sick leave  ·  1 day", "Approved" if local > 2.4 else "Pending"),
+        ("Rohit Sen", "Earned leave  ·  3 days", "Pending"),
+    ]
+    rounded(draw, (140, 220, 520, 920), 24, mix(theme.surface, theme.card, 0.06))
+    text(draw, (180, 260), "Inbox", F["s36"], theme.ink)
+    text(draw, (180, 330), "Leave", F["m24"], theme.accent)
+    text(draw, (180, 390), "Attendance", F["m24"], theme.muted)
+    text(draw, (180, 450), "On duty", F["m24"], theme.muted)
+    for i, (name, detail, state) in enumerate(items):
+        y = 220 + i * 230
+        rounded(draw, (560, y, 1780, y + 200), 24, mix(theme.surface, theme.card, 0.08))
+        text(draw, (600, y + 40), name, F["s36"], theme.ink)
+        text(draw, (600, y + 110), detail, F["m24"], theme.muted)
+        text(draw, (1480, y + 80), state, F["s28"], theme.accent)
+
+
+def draw_payroll(draw: ImageDraw.ImageDraw, theme: Theme, local: float, locked: bool) -> None:
+    draw_chrome(draw, theme, "Payroll lock" if locked else "India payroll")
+    stages = ["Draft", "Dry-run", "Approved", "Finalized"]
+    active = min(3, int(local / 2.2))
+    for i, stage in enumerate(stages):
+        x = 140 + i * 430
+        fill = theme.accent if i <= active else mix(theme.surface, theme.ink, 0.1)
+        rounded(draw, (x, 230, x + 390, 310), 20, fill)
+        ink = (255, 255, 255) if theme.name == "ABsquareHR" and i <= active else ((15, 23, 42) if i <= active else theme.muted)
+        text(draw, (x + 28, 252), f"{i + 1}  {stage}", F["s28"], ink)
+    cards = [
+        ("Gross earnings", "₹ 18,40,000"),
+        ("EPF + ESI", "₹ 1,62,400"),
+        ("PT + LWF + TDS", "₹ 2,11,850"),
+        ("Net pay", "₹ 14,65,750"),
+    ]
+    for i, (label, value) in enumerate(cards):
+        x = 140 + i * 430
+        rounded(draw, (x, 380, x + 400, 600), 24, mix(theme.surface, theme.card, 0.08))
+        text(draw, (x + 28, 416), label, F["m24"], theme.muted)
+        text(draw, (x + 28, 480), value, F["s36"], theme.ink)
+    note = (
+        "Figures are fictional sample totals for the ABsquare demo workspace."
+        if theme.name == "ABsquareHR"
+        else "Figures are fictional sample totals for Cedar & Pine Logistics."
+    )
+    text(draw, (140, 660), note, F["m24"], theme.muted)
+    text(draw, (140, 730), "Payslips  ·  EPF ECR  ·  Form 24Q  ·  Form 16", F["s28"], theme.ink)
+    if locked and active >= 3:
+        footer = "Stage-two lock keeps a finalized run from being edited."
+    elif locked and active >= 2:
+        footer = "Approval holds the run before disbursement."
+    else:
+        footer = "A dry-run shows the same statutory lines before disbursement."
+    text(draw, (140, 810), footer, F["m24"], theme.muted)
+
+
+def draw_shifts(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
     draw_chrome(draw, theme, "Shifts and rosters")
     days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     shifts = [
@@ -262,8 +345,7 @@ def draw_shifts_absquare(draw: ImageDraw.ImageDraw, theme: Theme, local: float) 
         text(draw, (520 + i * 200, 280), day, F["m20"], theme.muted)
     for r, (name, row) in enumerate(shifts):
         y = 340 + r * 140
-        appear = ease((local - r * 0.15) / 0.4)
-        if appear <= 0:
+        if ease((local - r * 0.15) / 0.4) <= 0:
             continue
         text(draw, (140, y + 36), name, F["s28"], theme.ink)
         for c, label in enumerate(row):
@@ -274,65 +356,26 @@ def draw_shifts_absquare(draw: ImageDraw.ImageDraw, theme: Theme, local: float) 
             text(draw, (x + 28, y + 32), label, F["m20"], ink)
 
 
-def draw_payroll(draw: ImageDraw.ImageDraw, theme: Theme, local: float, locked: bool) -> None:
-    title = "Payroll lock" if locked else "India payroll"
-    draw_chrome(draw, theme, title)
-    stages = ["Draft", "Dry-run", "Approved", "Finalized"]
-    active = min(3, int(local / 1.1))
-    for i, stage in enumerate(stages):
-        x = 140 + i * 430
-        fill = theme.accent if i <= active else mix(theme.surface, theme.ink, 0.1)
-        rounded(draw, (x, 230, x + 390, 310), 20, fill)
-        ink = (255, 255, 255) if i <= active else theme.muted
-        if theme.name == "KaryaHR" and i <= active:
-            ink = (15, 23, 42)
-        text(draw, (x + 28, 252), f"{i + 1}  {stage}", F["s28"], ink)
-
-    cards = [
-        ("Gross earnings", "₹ 18,40,000"),
-        ("EPF + ESI", "₹ 1,62,400"),
-        ("PT + LWF + TDS", "₹ 2,11,850"),
-        ("Net pay", "₹ 14,65,750"),
+def draw_production(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
+    draw_chrome(draw, theme, "Production SOW")
+    text(draw, (140, 220), "PHI-free daily sheet  ·  fictional quantities only", F["m24"], theme.muted)
+    rows = [
+        ("Patient Demographics / Registration", "42 accounts", "126 earned min"),
+        ("Charge Entry", "30 claims", "120 earned min"),
+        ("Payment Posting (ERA / EOB)", "25 line items", "60 earned min"),
     ]
-    for i, (label, value) in enumerate(cards):
-        x = 140 + (i % 4) * 430
-        y = 380
-        rounded(draw, (x, y, x + 400, y + 220), 24, mix(theme.surface, theme.card, 0.08))
-        text(draw, (x + 28, y + 36), label, F["m24"], theme.muted)
-        text(draw, (x + 28, y + 100), value, F["s36"], theme.ink)
-
-    note = "Figures are fictional sample totals for Cedar & Pine Logistics."
-    if theme.name == "ABsquareHR":
-        note = "Figures are fictional sample totals for the ABsquare demo workspace."
-    text(draw, (140, 660), note, F["m24"], theme.muted)
-    extras = "Payslips  ·  EPF ECR  ·  Form 24Q  ·  Form 16"
-    text(draw, (140, 720), extras, F["s28"], theme.ink)
-    if locked:
-        text(draw, (140, 800), "Stage-two lock keeps a finalized run from being edited.", F["m24"], theme.muted)
-    else:
-        text(draw, (140, 800), "A dry-run shows the same statutory lines before disbursement.", F["m24"], theme.muted)
-
-
-def draw_hiring_karya(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
-    draw_chrome(draw, theme, "Hiring to exit")
-    items = [
-        ("Recruitment", "Requisition open  ·  4 candidates in interview"),
-        ("Onboarding", "Pre-joiner KYC for Meera Iyer"),
-        ("Expenses", "Travel claim awaiting finance review"),
-        ("Exit", "Clearance checklist and F&F draft"),
-    ]
-    for i, (title_, body) in enumerate(items):
-        y = 230 + i * 170
-        appear = ease((local - i * 0.16) / 0.4)
-        if appear <= 0:
+    for i, (sow, qty, earned) in enumerate(rows):
+        y = 290 + i * 180
+        if ease((local - i * 0.2) / 0.45) <= 0:
             continue
-        rounded(draw, (140, y, 1780, y + 146), 24, mix(theme.surface, theme.card, 0.08))
-        draw.rectangle((140, y, 156, y + 146), fill=theme.accent if i % 2 == 0 else theme.brand)
-        text(draw, (190, y + 32), title_, F["s36"], theme.ink)
-        text(draw, (190, y + 86), body, F["m24"], theme.muted)
+        rounded(draw, (140, y, 1780, y + 150), 22, mix(theme.surface, theme.card, 0.08))
+        text(draw, (180, y + 32), sow, F["s28"], theme.ink)
+        text(draw, (180, y + 86), qty, F["m24"], theme.muted)
+        text(draw, (1280, y + 56), earned, F["s28"], theme.accent)
+    text(draw, (140, 860), "Remarks reject Social Security number patterns. No patient records are shown.", F["m24"], theme.muted)
 
 
-def draw_talent_absquare(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
+def draw_talent(draw: ImageDraw.ImageDraw, theme: Theme, local: float) -> None:
     draw_chrome(draw, theme, "Talent pipeline")
     columns = [
         ("Applied", ["Ira Bose", "Nikhil Rao"]),
@@ -346,8 +389,7 @@ def draw_talent_absquare(draw: ImageDraw.ImageDraw, theme: Theme, local: float) 
         text(draw, (x + 28, 258), col, F["s28"], theme.ink)
         for j, name in enumerate(names):
             y = 340 + j * 150
-            appear = ease((local - (i + j) * 0.12) / 0.4)
-            if appear <= 0:
+            if ease((local - (i + j) * 0.12) / 0.4) <= 0:
                 continue
             rounded(draw, (x + 24, y, x + 386, y + 120), 18, mix(theme.surface, theme.accent, 0.18))
             text(draw, (x + 48, y + 28), name, F["s28"], theme.ink)
@@ -369,37 +411,36 @@ def render_frame(theme: Theme, t: float) -> Image.Image:
     img = Image.new("RGB", (W, H), theme.bg)
     paint_bg(img, theme, t)
     draw = ImageDraw.Draw(img)
-    idx, local, _, _caption = scene_at(theme, t)
-    if idx == 0:
-        draw_title(draw, theme, local)
-    elif idx == 1:
-        draw_people(draw, theme, local)
-    elif idx == 2:
-        if theme.name == "KaryaHR":
-            draw_attendance_karya(draw, theme, local)
-        else:
-            draw_shifts_absquare(draw, theme, local)
-    elif idx == 3:
-        draw_payroll(draw, theme, local, locked=theme.name == "ABsquareHR")
-    elif idx == 4:
-        if theme.name == "KaryaHR":
-            draw_hiring_karya(draw, theme, local)
-        else:
-            draw_talent_absquare(draw, theme, local)
+    idx, local, title, _caption = scene_at(theme, t)
+    if theme.name == "KaryaHR":
+        scenes = [
+            lambda: draw_title(draw, theme, local),
+            lambda: draw_org_chart(draw, theme, local),
+            lambda: draw_duty_window(draw, theme, local),
+            lambda: draw_breaks(draw, theme, local),
+            lambda: draw_leave_inbox(draw, theme, local),
+            lambda: draw_payroll(draw, theme, local, locked=False),
+            lambda: draw_cta(draw, theme, local),
+        ]
     else:
-        draw_cta(draw, theme, local)
-
+        scenes = [
+            lambda: draw_title(draw, theme, local),
+            lambda: draw_people(draw, theme, local),
+            lambda: draw_shifts(draw, theme, local),
+            lambda: draw_production(draw, theme, local),
+            lambda: draw_payroll(draw, theme, local, locked=True),
+            lambda: draw_talent(draw, theme, local),
+            lambda: draw_cta(draw, theme, local),
+        ]
+    scenes[idx]()
     return img
 
 
-def write_vtt(theme: Theme, path: Path, duration: float) -> None:
+def write_vtt(theme: Theme, path: Path) -> None:
     lines = ["WEBVTT", ""]
     for i, (start, title, caption) in enumerate(theme.scenes):
-        end = theme.scenes[i + 1][0] if i + 1 < len(theme.scenes) else duration
-        lines.append(str(i + 1))
-        lines.append(f"{fmt(start)} --> {fmt(end)}")
-        lines.append(f"{title}. {caption}")
-        lines.append("")
+        end = theme.scenes[i + 1][0] if i + 1 < len(theme.scenes) else DURATION
+        lines += [str(i + 1), f"{fmt(start)} --> {fmt(end)}", f"{title}. {caption}", ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -411,47 +452,117 @@ def fmt(seconds: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d}.{milli:03d}"
 
 
-def encode(theme: Theme, slug: str, duration: float = 30.0) -> None:
+def make_bed(theme: Theme, path: Path) -> None:
+    f1, f2, f3 = theme.music
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            f"sine=frequency={f1}:sample_rate=44100:duration={DURATION}",
+            "-f",
+            "lavfi",
+            "-i",
+            f"sine=frequency={f2}:sample_rate=44100:duration={DURATION}",
+            "-f",
+            "lavfi",
+            "-i",
+            f"sine=frequency={f3}:sample_rate=44100:duration={DURATION}",
+            "-filter_complex",
+            f"[0][1][2]amix=inputs=3:normalize=0,volume=0.045,afade=t=in:st=0:d=1.6,afade=t=out:st={DURATION - 2.2}:d=2.2",
+            str(path),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def encode(theme: Theme, slug: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix=f"{slug}-frames-"))
+    frames = int(DURATION * FPS)
+    poster_at = int(8.0 * FPS)
+    silent_fd, silent_name = tempfile.mkstemp(suffix=".mp4")
+    bed_fd, bed_name = tempfile.mkstemp(suffix=".wav")
+    import os
+
+    os.close(silent_fd)
+    os.close(bed_fd)
+    silent = Path(silent_name)
+    bed = Path(bed_name)
+    proc = subprocess.Popen(
+        [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-s",
+            f"{W}x{H}",
+            "-r",
+            str(FPS),
+            "-i",
+            "-",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-profile:v",
+            "high",
+            "-crf",
+            "26",
+            "-preset",
+            "medium",
+            "-an",
+            str(silent),
+        ],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    assert proc.stdin is not None
     try:
-        frames = int(duration * FPS)
-        poster_at = int(6.0 * FPS)
         for i in range(frames):
             frame = render_frame(theme, i / FPS)
-            frame.save(tmp / f"frame-{i:04d}.png", optimize=True)
             if i == poster_at:
                 frame.save(OUT / f"{slug}-poster.jpg", quality=86, optimize=True)
+            proc.stdin.write(frame.tobytes())
+        proc.stdin.close()
+        if proc.wait() != 0:
+            raise RuntimeError(f"ffmpeg video encode failed for {slug}")
+        make_bed(theme, bed)
         mp4 = OUT / f"{slug}.mp4"
         subprocess.run(
             [
                 "ffmpeg",
                 "-y",
-                "-framerate",
-                str(FPS),
                 "-i",
-                str(tmp / "frame-%04d.png"),
+                str(silent),
+                "-i",
+                str(bed),
                 "-c:v",
-                "libx264",
-                "-pix_fmt",
-                "yuv420p",
-                "-profile:v",
-                "high",
-                "-crf",
-                "28",
-                "-preset",
-                "medium",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "96k",
+                "-shortest",
                 "-movflags",
                 "+faststart",
-                "-an",
                 str(mp4),
             ],
             check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
         )
-        write_vtt(theme, OUT / f"{slug}.vtt", duration)
+        write_vtt(theme, OUT / f"{slug}.vtt")
         print(f"wrote {mp4} ({mp4.stat().st_size} bytes)")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        silent.unlink(missing_ok=True)
+        bed.unlink(missing_ok=True)
 
 
 def main() -> None:
