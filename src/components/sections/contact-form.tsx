@@ -65,6 +65,7 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
   async function requestOtp() {
     const response = await fetch("/api/contact/otp", {
       method: "POST",
+      credentials: "same-origin",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email: values.email, website: values.website }),
     });
@@ -115,6 +116,7 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
 
       const response = await fetch("/api/contact", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...values, otp: otp.trim(), challenge }),
       });

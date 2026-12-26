@@ -62,8 +62,7 @@ async function SolutionDetail({ params }: { params: Promise<{ slug: string }> })
             <p className="text-lg leading-relaxed text-ink">{solution.description}</p>
             {solution.status === "proposed" && (
               <p className="mt-6 rounded-2xl border border-line bg-mist p-5 text-sm leading-relaxed text-brand-slate">
-                This category is proposed. It describes a service Spekka Technologies may offer and should be confirmed
-                before it is presented as a current capability.
+                This category is proposed. It describes a service Spekka Technologies may offer.
               </p>
             )}
           </div>
