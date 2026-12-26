@@ -33,14 +33,18 @@ export function isValidContactEmail(email: string) {
   return emailPattern.test(value) && value.length <= 160;
 }
 
-export function validateContact(input: Partial<ContactPayload>): ContactErrors {
+function fieldText(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export function validateContact(input: Partial<ContactPayload> | Record<string, unknown>): ContactErrors {
   const errors: ContactErrors = {};
-  const name = input.name?.trim() ?? "";
-  const email = input.email?.trim() ?? "";
-  const company = input.company?.trim() ?? "";
-  const phone = input.phone?.trim() ?? "";
-  const interest = input.interest?.trim() ?? "";
-  const message = input.message?.trim() ?? "";
+  const name = fieldText(input.name);
+  const email = fieldText(input.email);
+  const company = fieldText(input.company);
+  const phone = fieldText(input.phone);
+  const interest = fieldText(input.interest);
+  const message = fieldText(input.message);
 
   if (name.length < 2) errors.name = "Enter your name.";
   else if (name.length > 120) errors.name = "Name is too long.";
@@ -72,7 +76,11 @@ export function contactRecipient() {
 }
 
 export function contactEmailConfigured() {
-  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.CONTACT_FROM_EMAIL?.trim());
+  return Boolean(
+    process.env.RESEND_API_KEY?.trim() &&
+      process.env.CONTACT_FROM_EMAIL?.trim() &&
+      (process.env.CONTACT_OTP_SECRET?.trim().length ?? 0) >= 32,
+  );
 }
 
 export function contactDeliveryConfigured() {

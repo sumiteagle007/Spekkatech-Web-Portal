@@ -41,7 +41,7 @@ The official logo is `public/brand/spekka-logo.png`, trimmed from the supplied a
 
 The form first posts the visitor email to `/api/contact/otp`. The server rejects an invalid address, then emails a 6-digit code to that visitor. The enquiry is posted to `/api/contact` only after the visitor enters the correct code. A submission is reported as received only after delivery succeeds.
 
-Every accepted enquiry is emailed through Resend to `CONTACT_TO_EMAIL`, or to `sumit.chowdhary@spekkatech.com` when that variable is unset. OTP and enquiry mail both need `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`.
+Every accepted enquiry is emailed through Resend to `CONTACT_TO_EMAIL`, or to `sumit.chowdhary@spekkatech.com` when that variable is unset. OTP and enquiry mail both need `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and a dedicated `CONTACT_OTP_SECRET` of at least 32 characters. The OTP secret must not be the Resend API key. If `CONTACT_OTP_SECRET` is missing, the contact channel fails closed.
 
 If `CONTACT_WEBHOOK_URL` is also set, the same enquiry is posted to that HTTPS webhook after the email is sent. A webhook alone does not deliver the enquiry.
 
@@ -60,7 +60,9 @@ AWS Amplify deploys the site. `amplify.jsonc` tells Amplify to install with `npm
 
 GitHub Actions does not deploy, and this repository stores no deploy secrets.
 
-In the Amplify console, set `NEXT_PUBLIC_SITE_URL` to `https://spekkatech.com` for the production environment. Contact OTP and enquiry mail still need `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`. Set `CONTACT_TO_EMAIL` only to override the default inbox. Set `CONTACT_WEBHOOK_URL` only when a webhook should also receive the enquiry.
+In the Amplify console, set `NEXT_PUBLIC_SITE_URL` to `https://spekkatech.com` for the production environment. Contact OTP and enquiry mail still need `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_OTP_SECRET`. Generate `CONTACT_OTP_SECRET` with a CSPRNG and store it as a sensitive Amplify variable. Do not reuse `RESEND_API_KEY` for that value. Set `CONTACT_TO_EMAIL` only to override the default inbox. Set `CONTACT_WEBHOOK_URL` only when a webhook should also receive the enquiry.
+
+OTP challenges are single-use, guesses are capped per challenge, and contact POSTs must come from `https://spekkatech.com` or `https://www.spekkatech.com`. Rate limits and OTP consume state live in process memory with eviction. Amplify can run more than one isolate, so a shared rate-limit store is still a remaining gap until one exists without adding a new paid service.
 
 ## Brand
 

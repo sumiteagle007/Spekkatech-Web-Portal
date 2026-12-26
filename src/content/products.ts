@@ -189,7 +189,7 @@ export const products: Product[] = [
     headline: "RCM Service Application",
     positioning: "Revenue cycle operations, brought into one clear, automated workspace.",
     description:
-      "Our RCM service application supports healthcare revenue cycle teams with a structured, automation-first way to manage the work between a patient encounter and a resolved payment. The listing follows the stages of the revenue cycle and still needs confirmation against the current release.",
+      "Our RCM service application supports healthcare revenue cycle teams with a structured, automation-first way to manage the work between a patient encounter and a resolved payment.",
     highlights: [
       {
         title: "Patient access",

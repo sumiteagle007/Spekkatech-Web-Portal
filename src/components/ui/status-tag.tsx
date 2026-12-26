@@ -48,33 +48,11 @@ export function StatusTag({
   );
 }
 
-/** Short editorial note for reviewers. Hidden entirely when review mode is off. */
-export function ReviewNote({
-  children,
-  tone = "light",
-  className,
-}: {
+/** Internal review notes stay off public pages. */
+export function ReviewNote({}: {
   children: ReactNode;
   tone?: "light" | "dark";
   className?: string;
 }) {
-  if (!site.reviewMode) return null;
-  return (
-    <p
-      className={cn(
-        "flex items-start gap-2.5 text-[0.8125rem] leading-relaxed",
-        tone === "light" ? "text-brand-slate" : "text-fog",
-        className,
-      )}
-    >
-      <span
-        aria-hidden
-        className={cn(
-          "mt-[0.4em] size-1.5 shrink-0 rounded-full border",
-          tone === "light" ? "border-brand-slate" : "border-fog",
-        )}
-      />
-      <span>{children}</span>
-    </p>
-  );
+  return null;
 }
