@@ -22,62 +22,55 @@ export function SolutionsExplorer({ solutions }: { solutions: Solution[] }) {
   const active = solutions.find((s) => s.slug === activeSlug) ?? solutions[0];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      <ol className="border-t border-ink/10 lg:col-span-7">
+    <div className="grid gap-6 lg:grid-cols-12 lg:gap-6">
+      <ol className="lg:col-span-7">
         {solutions.map((solution, i) => {
           const isActive = solution.slug === active.slug;
           return (
-            <li key={solution.slug} className="border-b border-ink/10">
+            <li key={solution.slug} className="mb-2 last:mb-0">
               <Link
                 href={`/solutions/${solution.slug}`}
                 onMouseEnter={() => setActiveSlug(solution.slug)}
                 onFocus={() => setActiveSlug(solution.slug)}
                 className={cn(
-                  "group/link relative grid grid-cols-[2.25rem_1fr_auto] items-center gap-x-3 py-5 transition-colors duration-300 sm:grid-cols-[3rem_2.75rem_1fr_auto] sm:gap-x-4 lg:py-[1.35rem]",
+                  "glass-1 group/link relative grid min-h-12 grid-cols-[32px_1fr_auto] items-center gap-x-4 rounded-2xl px-4 py-4 transition-colors duration-[180ms] sm:grid-cols-[48px_48px_1fr_auto]",
                 )}
-                style={{ "--glyph-accent": "#1e5eff" } as CSSProperties}
+                style={{ "--glyph-accent": "#82a8ff" } as CSSProperties}
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute inset-y-0 -left-4 hidden w-[3px] origin-top rounded-full bg-linear-to-b from-brand-teal to-brand-blue transition-transform duration-500 ease-out-expo lg:block",
-                    isActive ? "scale-y-100" : "scale-y-0",
-                  )}
-                />
-                <span className="font-mono text-xs tracking-[0.14em] text-brand-slate">
+                <span className="type-label tabular-nums text-fg-secondary">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span
                   className={cn(
-                    "hidden size-11 items-center justify-center rounded-xl border transition-colors duration-300 sm:flex",
-                    isActive ? "border-brand-blue/30 bg-white text-ink lg:shadow-sm" : "border-ink/10 bg-white text-ink",
+                    "hidden size-12 items-center justify-center rounded-lg border transition-colors duration-[180ms] sm:flex",
+                    isActive ? "border-sky/40 bg-white/[0.08] text-fg" : "border-white/8 bg-white/[0.04] text-fg",
                   )}
                 >
                   <SolutionGlyph name={solution.icon} className="size-6" />
                 </span>
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-2">
                     <span
                       className={cn(
-                        "font-display text-[1.125rem] leading-snug font-semibold tracking-[-0.025em] transition-colors duration-300 sm:text-[1.3rem]",
-                        isActive ? "text-ink" : "text-ink lg:text-ink/55",
+                        "type-title transition-colors duration-[180ms]",
+                        isActive ? "text-fg" : "text-fg lg:text-fg-secondary",
                       )}
                     >
                       {solution.title}
                     </span>
                     <StatusTag status={solution.status} />
                   </span>
-                  <span className="mt-1.5 block text-[0.9375rem] leading-relaxed text-brand-slate lg:hidden">
+                  <span className="mt-2 block text-[16px] leading-6 text-fg-secondary lg:hidden">
                     {solution.summary}
                   </span>
                   <span className="sr-only">. Learn more</span>
                 </span>
                 <span
                   className={cn(
-                    "flex size-9 items-center justify-center rounded-full border transition-all duration-300",
+                    "flex size-10 items-center justify-center rounded-lg border transition-all duration-[180ms]",
                     isActive
-                      ? "border-transparent bg-ink text-white"
-                      : "border-ink/12 text-ink lg:border-transparent lg:text-ink/30",
+                      ? "border-transparent bg-brand-blue text-white"
+                      : "border-white/15 text-fg-secondary",
                   )}
                 >
                   <Arrow />
@@ -88,56 +81,50 @@ export function SolutionsExplorer({ solutions }: { solutions: Solution[] }) {
         })}
       </ol>
 
-      {/* Preview stage (desktop only, decorative duplicate of the active row) */}
       <div className="hidden lg:col-span-5 lg:block" aria-hidden>
-        <div className="sticky top-28">
-          <div className="on-dark edge-glow relative overflow-hidden rounded-[2rem] bg-ink text-white shadow-[0_40px_80px_-40px_rgb(11_18_32/0.6)]">
-            <div className="grid-lines absolute inset-0 [mask-image:radial-gradient(90%_70%_at_50%_20%,#000,transparent)]" />
-            <div className="absolute -top-24 right-[-20%] size-80 rounded-full bg-brand-blue/35 blur-[90px]" />
-            <div className="absolute top-20 -left-24 size-72 rounded-full bg-brand-teal/40 blur-[90px]" />
-
-            <div className="relative flex h-60 items-center justify-center">
+        <div className="sticky top-32">
+          <div className="glass-2 relative overflow-hidden rounded-2xl text-fg">
+            <div className="relative flex h-48 items-center justify-center">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={active.slug}
-                  initial={{ opacity: 0, scale: 0.9, filter: "blur(6px)" }}
-                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, scale: 1.06, filter: "blur(6px)" }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.04 }}
+                  transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
                   className="relative"
                   style={{ "--glyph-accent": "#5ccbe0" } as CSSProperties}
                 >
-                  <div className="absolute inset-0 -m-6 rounded-full bg-aqua/15 blur-2xl" />
-                  <SolutionGlyph name={active.icon} draw strokeWidth={0.9} className="relative size-36 text-white" />
+                  <SolutionGlyph name={active.icon} draw strokeWidth={1.5} className="relative size-24 text-white" />
                 </motion.div>
               </AnimatePresence>
-              <span className="absolute top-6 left-7 font-mono text-[0.6875rem] tracking-[0.2em] text-fog uppercase">
+              <span className="absolute top-6 left-6 type-label tabular-nums text-fg-secondary">
                 {String(solutions.indexOf(active) + 1).padStart(2, "0")} / {String(solutions.length).padStart(2, "0")}
               </span>
-              <StatusTag status={active.status} tone="dark" className="absolute top-5 right-6" />
+              <StatusTag status={active.status} className="absolute top-6 right-6" />
             </div>
 
-            <div className="relative border-t border-white/10 p-8">
+            <div className="relative p-6">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={active.slug}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="min-h-[17.5rem]"
+                  transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
+                  className="min-h-64"
                 >
-                  <p className="font-display text-2xl leading-tight font-semibold tracking-[-0.03em]">{active.title}</p>
-                  <p className="mt-4 text-[0.9375rem] leading-relaxed text-fog">{active.summary}</p>
-                  <ul className="mt-6 grid gap-2.5">
+                  <p className="type-title">{active.title}</p>
+                  <p className="mt-4 text-[16px] leading-6 text-fg-secondary">{active.summary}</p>
+                  <ul className="mt-6 grid gap-2">
                     {active.focus.map((item) => (
-                      <li key={item} className="flex items-center gap-3 text-sm text-white/85">
+                      <li key={item} className="flex items-center gap-2 text-[16px] leading-6 text-fg">
                         <span className="size-1 shrink-0 rotate-45 bg-aqua" />
                         {item}
                       </li>
                     ))}
                   </ul>
-                  <TextLink href={`/solutions/${active.slug}`} tone="dark" className="mt-7" tabIndex={-1}>
+                  <TextLink href={`/solutions/${active.slug}`} className="mt-6" tabIndex={-1}>
                     Learn more
                   </TextLink>
                 </motion.div>

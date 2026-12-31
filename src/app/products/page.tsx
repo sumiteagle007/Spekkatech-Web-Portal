@@ -24,50 +24,50 @@ export default function ProductsPage() {
         title="Engineering Digital Experiences That Matter."
         lede="Platforms Spekka Technologies builds, including KaryaHR, ABsquareHR, and the RCM service application."
       />
-      <section className="bg-white py-16 md:py-24">
-        <div className="container-x space-y-10">
+      <section className="py-16 md:py-20">
+        <div className="container-x space-y-8">
           {products.map((product) => (
-            <article key={product.slug} id={product.slug} className="scroll-mt-32 overflow-hidden rounded-[2rem] border border-line">
-              <div className="p-6 sm:p-10 lg:p-12">
-                <div className="flex flex-wrap items-center gap-3">
+            <article key={product.slug} id={product.slug} className="glass-1 scroll-mt-32 overflow-hidden rounded-2xl">
+              <div className="p-6 md:p-8">
+                <div className="flex flex-wrap items-center gap-2">
                   <StatusTag status={product.status} />
-                  <span className="rounded-full border border-line bg-mist px-3 py-1 font-mono text-[0.6875rem] tracking-[0.14em] text-brand-slate uppercase">
+                  <span className="rounded-lg border border-white/8 bg-white/[0.04] px-2 py-1 type-label text-fg-secondary">
                     {product.badge}
                   </span>
                 </div>
-                <h2 className="display-3 mt-5 text-ink">{product.headline}</h2>
-                <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink">{product.positioning}</p>
-                <p className="mt-4 max-w-3xl text-[0.9375rem] leading-relaxed text-brand-slate">{product.description}</p>
-                {product.reviewNote && <ReviewNote className="mt-5">{product.reviewNote}</ReviewNote>}
+                <h2 className="display-3 mt-4">{product.headline}</h2>
+                <p className="mt-4 max-w-3xl text-[16px] leading-6 text-fg">{product.positioning}</p>
+                <p className="mt-4 max-w-3xl text-[16px] leading-6 text-fg-secondary">{product.description}</p>
+                {product.reviewNote && <ReviewNote className="mt-4">{product.reviewNote}</ReviewNote>}
 
-                <h3 className="mt-10 font-display text-xl font-semibold tracking-[-0.025em] text-ink">Feature highlights</h3>
+                <h3 className="type-title mt-8">Feature highlights</h3>
                 {!product.capabilitiesConfirmed && (
-                  <ReviewNote className="mt-3">
+                  <ReviewNote className="mt-2">
                     These capability areas follow the stages of the revenue cycle and should be confirmed against the
                     current release before they are treated as a feature list.
                   </ReviewNote>
                 )}
                 <ul className="mt-6 grid gap-4 md:grid-cols-2">
                   {product.highlights.map((item) => (
-                    <li key={item.title} className="rounded-2xl border border-line bg-mist p-5">
-                      <h4 className="font-display text-base font-semibold tracking-[-0.02em] text-ink">{item.title}</h4>
-                      <p className="mt-2 text-sm leading-relaxed text-brand-slate">{item.text}</p>
+                    <li key={item.title} className="rounded-2xl border border-white/8 bg-white/[0.04] p-4">
+                      <h4 className="type-title">{item.title}</h4>
+                      <p className="mt-2 text-[16px] leading-6 text-fg-secondary">{item.text}</p>
                     </li>
                   ))}
                 </ul>
 
-                <h3 className="mt-10 font-display text-xl font-semibold tracking-[-0.025em] text-ink">How it fits the work</h3>
+                <h3 className="type-title mt-8">How it fits the work</h3>
                 <ul className="mt-6 grid gap-4 md:grid-cols-3">
                   {product.pillars.map((pillar) => (
-                    <li key={pillar.title} className="rounded-2xl border border-line p-5">
-                      <h4 className="font-display text-base font-semibold tracking-[-0.02em] text-ink">{pillar.title}</h4>
-                      <p className="mt-2 text-sm leading-relaxed text-brand-slate">{pillar.text}</p>
+                    <li key={pillar.title} className="rounded-2xl border border-white/8 p-4">
+                      <h4 className="type-title">{pillar.title}</h4>
+                      <p className="mt-2 text-[16px] leading-6 text-fg-secondary">{pillar.text}</p>
                     </li>
                   ))}
                 </ul>
 
                 {product.video ? (
-                  <div className="mt-10">
+                  <div className="mt-8">
                     <ProductVideo
                       src={product.video.src}
                       poster={product.video.poster}
@@ -77,12 +77,12 @@ export default function ProductsPage() {
                     />
                   </div>
                 ) : (
-                  <div className="on-dark mt-10 rounded-[1.5rem] bg-ink p-3 sm:p-4">
+                  <div className="mt-8">
                     <RcmPreview />
                   </div>
                 )}
 
-                <div className="mt-8 flex flex-wrap items-center gap-4">
+                <div className="mt-6 flex flex-wrap items-center gap-4">
                   <Cta href={product.demoHref ?? "/contact"}>{product.demoLabel ?? "Let’s Talk"}</Cta>
                   <TextLink href={`/solutions/${product.relatedSolution}`}>Related solution</TextLink>
                 </div>
@@ -90,8 +90,8 @@ export default function ProductsPage() {
             </article>
           ))}
 
-          <aside className="rounded-[1.5rem] border border-line bg-mist p-7 sm:p-8">
-            <p className="text-lg leading-relaxed text-ink">{comparisonCallout.text}</p>
+          <aside className="glass-1 rounded-2xl p-6 md:p-8">
+            <p className="text-[16px] leading-6 text-fg">{comparisonCallout.text}</p>
             <div className="mt-6">
               <Cta href={comparisonCallout.href}>{comparisonCallout.cta}</Cta>
             </div>
@@ -99,10 +99,10 @@ export default function ProductsPage() {
 
           <div className="grid gap-4 md:grid-cols-2">
             {platformAreas.map((area) => (
-              <div key={area.title} className="rounded-[1.5rem] border border-line p-7">
-                <h2 className="font-display text-xl font-semibold tracking-[-0.025em] text-ink">{area.title}</h2>
-                <p className="mt-3 text-[0.9375rem] leading-relaxed text-brand-slate">{area.text}</p>
-                <TextLink href={area.href} className="mt-6">
+              <div key={area.title} className="glass-1 rounded-2xl p-6">
+                <h2 className="type-title">{area.title}</h2>
+                <p className="mt-2 text-[16px] leading-6 text-fg-secondary">{area.text}</p>
+                <TextLink href={area.href} className="mt-4">
                   {area.cta}
                 </TextLink>
               </div>

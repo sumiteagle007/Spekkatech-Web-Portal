@@ -24,17 +24,15 @@ export function SiteHeader() {
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-6">
       <div
         className={cn(
-          "pointer-events-auto mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 rounded-[1.25rem] border pr-2.5 pl-4 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-500 sm:pl-5",
-          scrolled
-            ? "border-line bg-white/92 shadow-[0_18px_50px_-24px_rgb(11_18_32/0.35)]"
-            : "border-white/70 bg-white/96 shadow-[0_10px_40px_-22px_rgb(11_18_32/0.45)]",
+          "glass-2 pointer-events-auto mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 rounded-2xl pr-2 pl-4 md:pl-6",
+          scrolled && "bg-white/[0.11]",
         )}
       >
         <Link href="/" aria-label="Spekka Technologies, home" className="flex shrink-0 items-center rounded-lg">
-          <Logo priority height={38} />
+          <Logo priority height={32} />
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block" onMouseLeave={() => setHovered(null)}>
@@ -50,14 +48,14 @@ export function SiteHeader() {
                     onFocus={() => setHovered(item.href)}
                     onBlur={() => setHovered(null)}
                     className={cn(
-                      "relative block rounded-full px-3.5 py-2 text-[0.875rem] font-medium tracking-[-0.01em] transition-colors duration-200 xl:px-4",
-                      active ? "text-ink" : "text-brand-slate hover:text-ink",
+                      "relative flex h-10 items-center rounded-lg px-4 text-[16px] leading-6 font-medium tracking-[-0.01em] transition-colors duration-[180ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                      active ? "text-fg" : "text-fg-secondary hover:text-fg",
                     )}
                   >
                     {hovered === item.href && (
                       <motion.span
                         layoutId="nav-hover"
-                        className="absolute inset-0 rounded-full bg-ink/[0.055]"
+                        className="absolute inset-0 rounded-lg bg-white/[0.08]"
                         transition={{ type: "spring", stiffness: 420, damping: 36 }}
                       />
                     )}
@@ -65,7 +63,7 @@ export function SiteHeader() {
                     {active && (
                       <span
                         aria-hidden
-                        className="absolute inset-x-3.5 -bottom-[3px] h-[2px] rounded-full bg-linear-to-r from-brand-teal to-brand-blue xl:inset-x-4"
+                        className="absolute inset-x-4 bottom-1 h-0.5 rounded-full bg-linear-to-r from-brand-teal to-brand-blue"
                       />
                     )}
                   </Link>
@@ -76,7 +74,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Cta href="/contact" size="sm" className="hidden sm:inline-flex">
+          <Cta href="/contact" size="sm" variant="secondary" className="hidden sm:inline-flex">
             Let&rsquo;s Talk
           </Cta>
           <MobileNav pathname={pathname} />

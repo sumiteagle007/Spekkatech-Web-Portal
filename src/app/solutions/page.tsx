@@ -20,7 +20,7 @@ export default function SolutionsPage() {
         title="Technology solutions for complex organizations."
         lede="Each capability is presented with a clear explanation of the work it covers. Confirmed offerings and proposed categories are labeled separately."
       />
-      <section className="bg-mist py-16 md:py-24">
+      <section className="py-16 md:py-20">
         <div className="container-x">
           <ReviewNote className="mb-8">
             Healthcare technology and automation is a confirmed offering. Other categories are proposed until Spekka

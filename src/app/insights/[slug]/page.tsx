@@ -40,7 +40,7 @@ function Block({ block }: { block: InsightBlock }) {
 
 export default function InsightPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <Suspense fallback={<div className="min-h-[60svh] bg-ink" />}>
+    <Suspense fallback={<div className="min-h-[60svh] bg-canvas" />}>
       <InsightDetail params={params} />
     </Suspense>
   );
@@ -54,20 +54,20 @@ async function InsightDetail({ params }: { params: Promise<{ slug: string }> }) 
   return (
     <>
       <PageHero eyebrow={insight.topic} title={insight.title} lede={insight.summary}>
-        <p className="mt-6 font-mono text-xs tracking-[0.14em] text-fog uppercase">{readingMinutes(insight)} min read</p>
+        <p className="mt-6 type-label tabular-nums text-fg-secondary">{readingMinutes(insight)} min read</p>
       </PageHero>
-      <article className="bg-white py-16 md:py-24">
-        <div className="container-x grid gap-10 lg:grid-cols-12">
-          <div className="on-dark overflow-hidden rounded-[1.5rem] bg-ink lg:col-span-4 lg:self-start">
+      <article className="py-16 md:py-20">
+        <div className="container-x grid gap-6 lg:grid-cols-12">
+          <div className="glass-1 overflow-hidden rounded-2xl lg:col-span-4 lg:self-start">
             <div className="h-48">
               <InsightMotif motif={insight.motif} />
             </div>
           </div>
-          <div className="prose-spekka lg:col-span-8">
+          <div className="glass-1 prose-spekka rounded-2xl p-6 md:p-8 lg:col-span-8">
             {insight.body.map((block, i) => (
               <Block key={i} block={block} />
             ))}
-            <div className="mt-12">
+            <div className="mt-8">
               <TextLink href="/insights">All insights</TextLink>
             </div>
           </div>

@@ -28,7 +28,7 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uPointer;
 
-const vec3 INK = vec3(0.043, 0.071, 0.125);
+const vec3 INK = vec3(0.035, 0.043, 0.063);
 const vec3 TEAL = vec3(0.055, 0.455, 0.565);
 const vec3 BLUE = vec3(0.118, 0.369, 1.0);
 const vec3 AQUA = vec3(0.36, 0.80, 0.88);
@@ -237,7 +237,7 @@ export function LightField({ className }: { className?: string }) {
       ref={canvasRef}
       aria-hidden
       className={cn(
-        "absolute inset-0 size-full opacity-0 transition-opacity duration-[1400ms] ease-out data-[ready=true]:opacity-100",
+        "absolute inset-0 size-full opacity-0 transition-opacity duration-[1400ms] ease-out data-[ready=true]:opacity-[0.16]",
         className,
       )}
     />

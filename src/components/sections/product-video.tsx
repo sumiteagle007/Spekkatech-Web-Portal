@@ -52,10 +52,10 @@ export function ProductVideo({
   }, [captions]);
 
   return (
-    <figure className="overflow-hidden rounded-[1.5rem] border border-line bg-ink">
+    <figure className="surface overflow-hidden rounded-2xl">
       <video
         ref={videoRef}
-        className="aspect-video h-auto w-full bg-ink"
+        className="aspect-video h-auto w-full bg-canvas"
         controls
         playsInline
         preload="none"
@@ -69,12 +69,12 @@ export function ProductVideo({
         Your browser does not support embedded video. Download the overview from {src}.
       </video>
       <p
-        className="min-h-10 border-t border-white/10 px-4 py-2 text-center text-sm leading-snug text-white"
+        className="min-h-10 px-4 py-2 text-center text-[16px] leading-6 text-fg"
         aria-live="polite"
       >
         {cue || "\u00a0"}
       </p>
-      <figcaption className="border-t border-white/10 px-4 py-3 text-sm text-fog">{caption}</figcaption>
+      <figcaption className="px-4 py-4 text-[16px] leading-6 text-fg-secondary">{caption}</figcaption>
     </figure>
   );
 }

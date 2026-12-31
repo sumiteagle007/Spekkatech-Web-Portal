@@ -49,8 +49,8 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
   const dark = tone === "dark";
   const awaitingOtp = Boolean(challenge);
   const fieldClass = cn(
-    "h-12 rounded-xl px-3.5 text-base md:text-[0.9375rem]",
-    dark && "border-white/15 bg-white/[0.04] text-white placeholder:text-fog",
+    "h-12 min-h-12 rounded-lg px-4 text-[16px] leading-6 md:h-10 md:min-h-10",
+    dark && "border-white/15 bg-white/[0.04] text-fg placeholder:text-fg-secondary",
   );
 
   function update<K extends keyof ContactPayload>(key: K, value: ContactPayload[K]) {
@@ -159,7 +159,7 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="relative">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field id={`${id}-name`} label="Name" error={errors.name} dark={dark}>
           <Input
             id={`${id}-name`}
@@ -215,7 +215,7 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
               <SelectTrigger
                 id={`${id}-interest`}
                 aria-invalid={Boolean(errors.interest)}
-                className={cn(fieldClass, "w-full justify-between data-[size=default]:h-12")}
+                className={cn(fieldClass, "w-full justify-between data-[size=default]:h-12 md:data-[size=default]:h-10")}
               >
                 <SelectValue placeholder="Select an area" />
               </SelectTrigger>
@@ -238,7 +238,7 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
               value={values.message}
               onChange={(e) => update("message", e.target.value)}
               aria-invalid={Boolean(errors.message)}
-              className={cn(fieldClass, "min-h-36 py-3")}
+              className={cn(fieldClass, "h-auto min-h-32 py-4")}
             />
           </Field>
         </div>
@@ -273,8 +273,8 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
         </label>
       </div>
 
-      <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <button type="submit" disabled={status === "submitting"} className={ctaClass({ size: "lg", className: "disabled:opacity-70" })}>
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <button type="submit" disabled={status === "submitting"} className={ctaClass({ size: "lg", className: "disabled:opacity-40" })}>
           {status === "submitting" ? "Sending…" : awaitingOtp ? "Verify and send enquiry" : "Send verification code"}
         </button>
         {awaitingOtp && (
@@ -282,12 +282,12 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
             type="button"
             disabled={status === "submitting"}
             onClick={() => void resendOtp()}
-            className={cn("text-sm underline-offset-4 hover:underline", dark ? "text-fog" : "text-brand-slate")}
+            className={cn("min-h-12 text-[16px] leading-6 underline-offset-4 hover:underline md:min-h-10", dark ? "text-fg-secondary" : "text-fg-secondary")}
           >
             Resend code
           </button>
         )}
-        <p className={cn("text-sm", dark ? "text-fog" : "text-brand-slate")}>
+        <p className="text-[16px] leading-6 text-fg-secondary">
           We email a verification code before sending your enquiry.
         </p>
       </div>
@@ -297,8 +297,8 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" }) {
           <p
             role={status === "error" ? "alert" : "status"}
             className={cn(
-              "text-sm leading-relaxed",
-              status === "success" ? (dark ? "text-aqua" : "text-brand-teal") : status === "idle" ? (dark ? "text-aqua" : "text-brand-teal") : "text-destructive",
+              "text-[16px] leading-6",
+              status === "success" ? "text-aqua" : status === "idle" ? "text-aqua" : "text-destructive",
             )}
           >
             {message}
@@ -314,7 +314,6 @@ function Field({
   label,
   error,
   optional,
-  dark,
   children,
 }: {
   id: string;
@@ -326,13 +325,13 @@ function Field({
 }) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className={cn("text-sm", dark ? "text-white" : "text-ink")}>
+      <Label htmlFor={id} className="text-[16px] leading-6 text-fg">
         {label}
-        {optional && <span className={cn("font-normal", dark ? "text-fog" : "text-brand-slate")}>Optional</span>}
+        {optional && <span className="font-normal text-fg-secondary">Optional</span>}
       </Label>
       {children}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-destructive">
+        <p id={`${id}-error`} className="text-[16px] leading-6 text-destructive">
           {error}
         </p>
       )}
