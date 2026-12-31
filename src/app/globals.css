@@ -4,6 +4,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Spekka public-portal design tokens.
+ * Spacing, type, glass, and ambient values are defined here before component markup.
+ */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -27,36 +31,35 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-3xl: 24px;
+  --radius-4xl: 32px;
 }
 
-/*
- * Spekka Technologies brand tokens.
- * The six core values are taken directly from the official logo palette.
- * Tints (aqua, sky, fog) exist only to keep text accessible on the dark ink
- * surface, where the core teal/blue/slate do not meet contrast requirements.
- */
 @theme {
-  --color-ink: #0b1220;
-  --color-ink-800: #0f182a;
-  --color-ink-700: #152138;
-  --color-ink-600: #1d2c48;
+  --color-canvas: #090b10;
+  --color-ink: #090b10;
+  --color-ink-800: #0d1018;
+  --color-ink-700: #121722;
+  --color-ink-600: #1a2130;
   --color-brand-teal: #0e7490;
   --color-brand-blue: #1e5eff;
   --color-brand-slate: #5a6b82;
   --color-mist: #f7f9fc;
-  --color-line: #e3e8f0;
+  --color-line: rgb(255 255 255 / 0.08);
   --color-aqua: #5ccbe0;
   --color-sky: #82a8ff;
-  --color-fog: #a3b0c4;
+  --color-fog: rgb(255 255 255 / 0.68);
+  --color-fg: rgb(255 255 255 / 0.97);
+  --color-fg-secondary: rgb(255 255 255 / 0.68);
+  --color-fg-muted: rgb(255 255 255 / 0.42);
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glass: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out-expo: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --animate-marquee: marquee 48s linear infinite;
   --animate-dash: dash 3.2s linear infinite;
@@ -82,13 +85,13 @@
       transform: translate3d(0, 0, 0);
     }
     50% {
-      transform: translate3d(0, -10px, 0);
+      transform: translate3d(0, -8px, 0);
     }
   }
   @keyframes pulse-soft {
     0%,
     100% {
-      opacity: 0.35;
+      opacity: 0.4;
     }
     50% {
       opacity: 1;
@@ -109,32 +112,97 @@
       opacity: 1;
     }
     100% {
-      transform: translate3d(0, var(--rise, -78px), 0);
+      transform: translate3d(0, var(--rise, -80px), 0);
       opacity: 0;
     }
   }
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #0b1220;
-  --card: #ffffff;
-  --card-foreground: #0b1220;
-  --popover: #ffffff;
-  --popover-foreground: #0b1220;
+  --canvas: #090b10;
+  --background: #090b10;
+  --foreground: rgb(255 255 255 / 0.97);
+  --fg-primary: rgb(255 255 255 / 0.97);
+  --fg-secondary: rgb(255 255 255 / 0.68);
+  --fg-muted: rgb(255 255 255 / 0.42);
+  --card: rgb(255 255 255 / 0.04);
+  --card-foreground: rgb(255 255 255 / 0.97);
+  --popover: #121722;
+  --popover-foreground: rgb(255 255 255 / 0.97);
   --primary: #1e5eff;
   --primary-foreground: #ffffff;
-  --secondary: #f7f9fc;
-  --secondary-foreground: #0b1220;
-  --muted: #f7f9fc;
-  --muted-foreground: #5a6b82;
-  --accent: #eef3fb;
-  --accent-foreground: #0b1220;
-  --destructive: #c0352b;
-  --border: #e3e8f0;
-  --input: #cfd7e3;
-  --ring: #1e5eff;
-  --radius: 0.75rem;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: rgb(255 255 255 / 0.97);
+  --muted: rgb(255 255 255 / 0.04);
+  --muted-foreground: rgb(255 255 255 / 0.68);
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: rgb(255 255 255 / 0.97);
+  --destructive: #ff8a80;
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.15);
+  --ring: #82a8ff;
+  --radius: 16px;
+
+  --space-micro: 4px;
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+
+  --type-display-size: 32px;
+  --type-display-line: 40px;
+  --type-display-weight: 650;
+  --type-display-tracking: -0.02em;
+  --type-title-size: 20px;
+  --type-title-line: 28px;
+  --type-title-weight: 600;
+  --type-title-tracking: -0.01em;
+  --type-body-size: 16px;
+  --type-body-line: 24px;
+  --type-body-weight: 400;
+  --type-label-size: 12px;
+  --type-label-line: 16px;
+  --type-label-weight: 500;
+  --type-label-tracking: 0.02em;
+
+  --glass-1-fill: rgb(255 255 255 / 0.04);
+  --glass-1-fill-hover: rgb(255 255 255 / 0.07);
+  --glass-1-blur: 16px;
+  --glass-1-saturate: 140%;
+  --glass-1-border: rgb(255 255 255 / 0.08);
+  --glass-1-border-hover: rgb(255 255 255 / 0.16);
+
+  --glass-2-fill: rgb(255 255 255 / 0.08);
+  --glass-2-fill-hover: rgb(255 255 255 / 0.11);
+  --glass-2-blur: 24px;
+  --glass-2-saturate: 160%;
+  --glass-2-border: rgb(255 255 255 / 0.15);
+  --glass-2-border-hover: rgb(255 255 255 / 0.24);
+  --glass-2-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.45);
+
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  --glass-duration: 180ms;
+  --glass-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --ambient-opacity: 0.12;
+  --ambient-blur: 112px;
+  --gutter: 16px;
+  --control-height: 48px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-stroke: 1.5px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+    --control-height: 40px;
+  }
 }
 
 @layer base {
@@ -143,28 +211,31 @@
   }
   html {
     @apply font-sans;
-    scroll-padding-top: 6.5rem;
+    color-scheme: dark;
+    scroll-padding-top: 80px;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "cv11", "ss01";
+    background: var(--canvas);
+    color: var(--fg-primary);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    font-weight: var(--type-body-weight);
+    font-feature-settings: "cv11", "ss01", "tnum";
+    font-variant-numeric: tabular-nums;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   ::selection {
-    background: color-mix(in srgb, var(--color-brand-blue) 22%, transparent);
+    background: color-mix(in srgb, var(--color-brand-blue) 40%, transparent);
+    color: #fff;
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand-blue);
+    outline: 2px solid var(--color-sky);
     outline-offset: 3px;
-  }
-  .on-dark :focus-visible,
-  .on-dark:focus-visible {
-    outline-color: var(--color-aqua);
   }
   h1,
   h2,
@@ -172,63 +243,183 @@
   h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    color: var(--fg-primary);
   }
   p {
     text-wrap: pretty;
   }
   video::cue {
-    background-color: rgb(11 18 32 / 0.82);
+    background-color: rgb(9 11 16 / 0.82);
     color: #fff;
-    font-size: 1rem;
-    line-height: 1.35;
+    font-size: 16px;
+    line-height: 24px;
   }
 }
 
 @layer components {
   .container-x {
-    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
-  .display-1 {
-    @apply font-display font-semibold;
-    font-size: clamp(2.6rem, 6.6vw + 0.4rem, 6.25rem);
-    line-height: 0.98;
-    letter-spacing: -0.045em;
+  .grid-ds {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
   }
+  @media (min-width: 768px) {
+    .grid-ds {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .grid-ds {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  .type-display,
+  .display-1,
   .display-2 {
-    @apply font-display font-semibold;
-    font-size: clamp(2.1rem, 4vw + 0.6rem, 4.25rem);
-    line-height: 1.03;
-    letter-spacing: -0.04em;
+    font-family: var(--font-display);
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line);
+    font-weight: 650;
+    letter-spacing: var(--type-display-tracking);
+    color: var(--fg-primary);
   }
+  .type-title,
   .display-3 {
-    @apply font-display font-semibold;
-    font-size: clamp(1.6rem, 2vw + 0.8rem, 2.5rem);
-    line-height: 1.1;
-    letter-spacing: -0.032em;
+    font-family: var(--font-display);
+    font-size: var(--type-title-size);
+    line-height: var(--type-title-line);
+    font-weight: var(--type-title-weight);
+    letter-spacing: var(--type-title-tracking);
+    color: var(--fg-primary);
   }
+  .type-body,
   .lede {
-    font-size: clamp(1.05rem, 0.5vw + 0.95rem, 1.3rem);
-    line-height: 1.6;
-    letter-spacing: -0.011em;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    font-weight: var(--type-body-weight);
+    letter-spacing: 0;
   }
+  .type-label,
   .eyebrow {
-    @apply font-mono text-[0.6875rem] font-medium uppercase;
-    letter-spacing: 0.2em;
+    font-family: var(--font-sans);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+    font-weight: var(--type-label-weight);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
   }
 
-  /* Hairline grid used behind dark compositions. */
+  .fg-primary {
+    color: var(--fg-primary);
+  }
+  .fg-secondary {
+    color: var(--fg-secondary);
+  }
+  .fg-muted {
+    color: var(--fg-muted);
+  }
+
+  .glass-1 {
+    background: var(--glass-1-fill);
+    border: 1px solid var(--glass-1-border);
+    box-shadow: var(--glass-highlight);
+    backdrop-filter: blur(var(--glass-1-blur)) saturate(var(--glass-1-saturate));
+    transition:
+      background-color var(--glass-duration) var(--glass-ease),
+      border-color var(--glass-duration) var(--glass-ease),
+      box-shadow var(--glass-duration) var(--glass-ease);
+  }
+  .glass-1:hover,
+  .glass-1:focus-visible,
+  .glass-1:focus-within {
+    background: var(--glass-1-fill-hover);
+    border-color: var(--glass-1-border-hover);
+  }
+  .glass-1:active {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .glass-2 {
+    background: var(--glass-2-fill);
+    border: 1px solid var(--glass-2-border);
+    box-shadow: var(--glass-highlight), var(--glass-2-shadow);
+    backdrop-filter: blur(var(--glass-2-blur)) saturate(var(--glass-2-saturate));
+    transition:
+      background-color var(--glass-duration) var(--glass-ease),
+      border-color var(--glass-duration) var(--glass-ease),
+      box-shadow var(--glass-duration) var(--glass-ease);
+  }
+  .glass-2:hover,
+  .glass-2:focus-visible,
+  .glass-2:focus-within {
+    background: var(--glass-2-fill-hover);
+    border-color: var(--glass-2-border-hover);
+  }
+  .glass-2:active {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .surface {
+    background: var(--glass-1-fill);
+    border: 1px solid var(--glass-1-border);
+    box-shadow: var(--glass-highlight);
+  }
+
+  .ambient {
+    pointer-events: none;
+    position: absolute;
+    border-radius: 9999px;
+    opacity: var(--ambient-opacity);
+    filter: blur(var(--ambient-blur));
+  }
+
+  .control {
+    min-height: 48px;
+    height: 48px;
+  }
+  @media (min-width: 768px) {
+    .control {
+      min-height: 40px;
+      height: 40px;
+    }
+  }
+
+  .icon-16 {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.5;
+  }
+  .icon-20 {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+  .icon-24 {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.5;
+  }
+
   .grid-lines {
     background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-    background-size: 56px 56px;
+      linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
   }
   .grid-lines-light {
     background-image:
-      linear-gradient(to right, rgb(11 18 32 / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(11 18 32 / 0.045) 1px, transparent 1px);
-    background-size: 56px 56px;
+      linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
   }
 
   .text-gradient {
@@ -238,13 +429,12 @@
     color: transparent;
   }
   .text-gradient-brand {
-    background-image: linear-gradient(100deg, var(--color-brand-teal) 0%, var(--color-brand-blue) 70%);
+    background-image: linear-gradient(100deg, var(--color-aqua) 0%, var(--color-sky) 70%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* 1px gradient border for premium cards on dark surfaces. */
   .edge-glow {
     position: relative;
   }
@@ -254,7 +444,7 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(140deg, rgb(92 203 224 / 0.55), rgb(255 255 255 / 0.06) 32%, rgb(255 255 255 / 0.04) 62%, rgb(30 94 255 / 0.6));
+    background: linear-gradient(140deg, rgb(92 203 224 / 0.4), rgb(255 255 255 / 0.06) 32%, rgb(255 255 255 / 0.04) 62%, rgb(30 94 255 / 0.4));
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -263,7 +453,6 @@
     pointer-events: none;
   }
 
-  /* Draws any SolutionGlyph stroke by stroke (shapes carry pathLength=1). */
   .glyph-draw [pathLength] {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
@@ -271,20 +460,35 @@
   }
 
   .prose-spekka {
-    @apply text-[1.0625rem] leading-[1.8] text-brand-slate;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    color: var(--fg-secondary);
   }
   .prose-spekka h2 {
-    @apply mt-12 mb-4 text-2xl font-semibold tracking-[-0.025em] text-ink;
+    margin-top: 48px;
+    margin-bottom: 16px;
+    font-size: var(--type-title-size);
+    line-height: var(--type-title-line);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--fg-primary);
   }
   .prose-spekka p + p {
-    @apply mt-5;
+    margin-top: 16px;
   }
   .prose-spekka ul {
-    @apply mt-4 space-y-2 pl-5;
+    margin-top: 16px;
+    padding-left: 24px;
     list-style: disc;
   }
+  .prose-spekka li + li {
+    margin-top: 8px;
+  }
   .prose-spekka a {
-    @apply font-medium text-brand-blue underline underline-offset-4;
+    font-weight: 500;
+    color: var(--color-sky);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 

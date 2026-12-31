@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Sora } from "next/font/google";
 
+import { Ambient } from "@/components/layout/ambient";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MotionProvider } from "@/components/motion/motion-provider";
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1220",
+  themeColor: "#090B10",
   width: "device-width",
   initialScale: 1,
 };
@@ -59,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const ogImage = hasCanonicalOrigin ? `${siteUrl}/og.jpg` : "/og.jpg";
 
   return (
-    <html lang="en" className={`${inter.variable} ${sora.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${sora.variable} ${jetbrains.variable} dark h-full antialiased`}>
       <head>
         {/* Link preview image. Kept as literal tags so the path resolves on any host. */}
         <meta property="og:image" content={ogImage} />
@@ -68,15 +69,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content={`${site.name}: ${site.tagline}`} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:image" content={ogImage} />
+        <meta property="twitter:image" content={ogImage} />
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
       </head>
-      <body className="flex min-h-full flex-col">
+      <body className="relative flex min-h-full flex-col bg-canvas text-fg">
+        <Ambient />
         <a
           href="#main"
-          className="sr-only z-[100] rounded-full bg-ink px-5 py-3 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+          className="sr-only z-[100] rounded-lg bg-brand-blue px-4 py-2 text-[16px] leading-6 font-medium text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
         >
           Skip to content
         </a>

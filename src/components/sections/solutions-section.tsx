@@ -7,22 +7,22 @@ import { solutions } from "@/content/solutions";
 
 export function SolutionsSection() {
   return (
-    <Section tone="mist" id="solutions" labelledBy="solutions-heading">
+    <Section id="solutions" labelledBy="solutions-heading">
       <div className="container-x">
-        <div className="grid gap-y-8 lg:grid-cols-12 lg:items-end lg:gap-x-10">
+        <div className="grid gap-y-6 lg:grid-cols-12 lg:items-end lg:gap-x-6">
           <div className="lg:col-span-7">
-            <Reveal y={14}>
+            <Reveal y={8}>
               <Eyebrow index="01">Solutions</Eyebrow>
             </Reveal>
             <SplitText
               as="h2"
               id="solutions-heading"
               text="Technology solutions for complex organizations."
-              className="display-2 mt-6 text-ink"
+              className="display-2 mt-6"
             />
           </div>
           <Reveal className="lg:col-span-5" delay={0.12}>
-            <p className="lede text-brand-slate">
+            <p className="lede text-fg-secondary">
               From intelligent automation to the platforms that run the business, each capability is engineered around a
               real operational need.
             </p>
@@ -33,11 +33,11 @@ export function SolutionsSection() {
           </Reveal>
         </div>
 
-        <div className="mt-14 lg:mt-20">
+        <div className="mt-8 lg:mt-12">
           <SolutionsExplorer solutions={solutions} />
         </div>
 
-        <Reveal className="mt-12 flex justify-start lg:mt-16">
+        <Reveal className="mt-8 flex justify-start">
           <Cta href="/solutions" variant="outline">
             View all solutions
           </Cta>

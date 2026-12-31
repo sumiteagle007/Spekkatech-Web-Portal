@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default function SolutionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <Suspense fallback={<div className="min-h-[60svh] bg-ink" />}>
+    <Suspense fallback={<div className="min-h-[60svh] bg-canvas" />}>
       <SolutionDetail params={params} />
     </Suspense>
   );
@@ -42,45 +42,45 @@ async function SolutionDetail({ params }: { params: Promise<{ slug: string }> })
   return (
     <>
       <PageHero eyebrow="Solution" title={solution.title} lede={solution.summary}>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <StatusTag status={solution.status} tone="dark" />
-          <Cta href="/contact" variant="light" size="sm">
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <StatusTag status={solution.status} />
+          <Cta href="/contact" size="sm">
             Let&rsquo;s Talk
           </Cta>
         </div>
       </PageHero>
 
-      <section className="bg-white py-16 md:py-24">
-        <div className="container-x grid gap-12 lg:grid-cols-12">
+      <section className="py-16 md:py-20">
+        <div className="container-x grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div
-              className="mb-8 flex size-16 items-center justify-center rounded-2xl border border-line bg-mist text-ink"
-              style={{ ["--glyph-accent" as string]: "#1e5eff" }}
+              className="glass-1 mb-6 flex size-16 items-center justify-center rounded-2xl text-fg"
+              style={{ ["--glyph-accent" as string]: "#82a8ff" }}
             >
               <SolutionGlyph name={solution.icon} />
             </div>
-            <p className="text-lg leading-relaxed text-ink">{solution.description}</p>
+            <p className="text-[16px] leading-6 text-fg">{solution.description}</p>
             {solution.status === "proposed" && (
-              <p className="mt-6 rounded-2xl border border-line bg-mist p-5 text-sm leading-relaxed text-brand-slate">
+              <p className="glass-1 mt-6 rounded-2xl p-4 text-[16px] leading-6 text-fg-secondary">
                 This category is proposed. It describes a service Spekka Technologies may offer.
               </p>
             )}
           </div>
           <aside className="lg:col-span-5">
-            <div className="rounded-[1.5rem] border border-line bg-mist p-6 sm:p-8">
-              <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-ink">Focus areas</h2>
-              <ul className="mt-4 space-y-3">
+            <div className="glass-1 rounded-2xl p-6">
+              <h2 className="type-title">Focus areas</h2>
+              <ul className="mt-4 space-y-2">
                 {solution.focus.map((item) => (
-                  <li key={item} className="flex gap-3 text-[0.9375rem] text-ink">
-                    <span className="mt-2 size-1.5 shrink-0 rotate-45 bg-brand-blue" aria-hidden />
+                  <li key={item} className="flex gap-2 text-[16px] leading-6 text-fg">
+                    <span className="mt-2 size-2 shrink-0 rotate-45 bg-brand-blue" aria-hidden />
                     {item}
                   </li>
                 ))}
               </ul>
-              <h2 className="mt-8 font-display text-lg font-semibold tracking-[-0.02em] text-ink">What this is for</h2>
-              <ul className="mt-4 space-y-3">
+              <h2 className="type-title mt-6">What this is for</h2>
+              <ul className="mt-4 space-y-2">
                 {solution.outcomes.map((item) => (
-                  <li key={item} className="text-[0.9375rem] leading-relaxed text-brand-slate">
+                  <li key={item} className="text-[16px] leading-6 text-fg-secondary">
                     {item}
                   </li>
                 ))}
@@ -90,16 +90,16 @@ async function SolutionDetail({ params }: { params: Promise<{ slug: string }> })
         </div>
       </section>
 
-      <section className="bg-mist py-16">
+      <section className="py-16">
         <div className="container-x">
-          <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-ink">Other solutions</h2>
+          <h2 className="type-title">Other solutions</h2>
           <ul className="mt-6 grid gap-4 md:grid-cols-3">
             {related.map((item) => (
-              <li key={item.slug} className="rounded-[1.25rem] border border-line bg-white p-6">
+              <li key={item.slug} className="glass-1 rounded-2xl p-6">
                 <StatusTag status={item.status} />
-                <h3 className="mt-4 font-display text-lg font-semibold tracking-[-0.02em] text-ink">{item.shortTitle}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-brand-slate">{item.summary}</p>
-                <TextLink href={`/solutions/${item.slug}`} className="mt-5">
+                <h3 className="type-title mt-4">{item.shortTitle}</h3>
+                <p className="mt-2 text-[16px] leading-6 text-fg-secondary">{item.summary}</p>
+                <TextLink href={`/solutions/${item.slug}`} className="mt-4">
                   Learn more
                 </TextLink>
               </li>

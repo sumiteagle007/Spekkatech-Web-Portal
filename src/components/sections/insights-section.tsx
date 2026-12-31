@@ -10,14 +10,14 @@ export function InsightsSection({ limit, showAllLink = true }: { limit?: number;
   const items = limit ? insights.slice(0, limit) : insights;
 
   return (
-    <Section tone="mist" id="insights" labelledBy="insights-heading">
+    <Section id="insights" labelledBy="insights-heading">
       <div className="container-x">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <Reveal y={14}>
+            <Reveal y={8}>
               <Eyebrow index="06">Insights</Eyebrow>
             </Reveal>
-            <SplitText as="h2" id="insights-heading" text="Perspectives from the work of engineering." className="display-2 mt-6 text-ink" />
+            <SplitText as="h2" id="insights-heading" text="Perspectives from the work of engineering." className="display-2 mt-6" />
           </div>
           {showAllLink && (
             <Reveal>
@@ -28,25 +28,23 @@ export function InsightsSection({ limit, showAllLink = true }: { limit?: number;
           )}
         </div>
 
-        <Stagger as="ul" className="mt-12 grid gap-4 md:grid-cols-2">
+        <Stagger as="ul" className="mt-8 grid gap-4 md:grid-cols-2">
           {items.map((insight) => (
             <StaggerItem as="li" key={insight.slug}>
               <Link
                 href={`/insights/${insight.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-line bg-white transition-shadow duration-500 hover:shadow-[0_24px_50px_-32px_rgb(11_18_32/0.45)]"
+                className="glass-1 group flex h-full flex-col overflow-hidden rounded-2xl"
               >
-                <div className="on-dark relative h-40 overflow-hidden bg-ink">
-                  <InsightMotif motif={insight.motif} className="absolute inset-0 transition-transform duration-700 ease-out-expo group-hover:scale-105" />
+                <div className="on-dark relative h-40 overflow-hidden">
+                  <InsightMotif motif={insight.motif} className="absolute inset-0 transition-transform duration-[180ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-105" />
                 </div>
-                <div className="flex flex-1 flex-col p-6 sm:p-7">
-                  <p className="font-mono text-[0.6875rem] tracking-[0.16em] text-brand-teal uppercase">
-                    {insight.topic} · {readingMinutes(insight)} min read
+                <div className="flex flex-1 flex-col p-6">
+                  <p className="type-label text-sky">
+                    {insight.topic} · <span className="tabular-nums">{readingMinutes(insight)}</span> min read
                   </p>
-                  <h3 className="mt-3 font-display text-xl leading-snug font-semibold tracking-[-0.025em] text-ink">
-                    {insight.title}
-                  </h3>
-                  <p className="mt-3 text-[0.9375rem] leading-relaxed text-brand-slate">{insight.summary}</p>
-                  <span className="mt-6 text-sm font-medium text-brand-blue">Read perspective</span>
+                  <h3 className="type-title mt-2">{insight.title}</h3>
+                  <p className="mt-2 text-[16px] leading-6 text-fg-secondary">{insight.summary}</p>
+                  <span className="mt-6 text-[16px] leading-6 font-medium text-sky">Read perspective</span>
                 </div>
               </Link>
             </StaggerItem>

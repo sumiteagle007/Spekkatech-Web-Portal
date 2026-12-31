@@ -15,13 +15,13 @@ export default function InnovationPage() {
   return (
     <>
       <PageHero eyebrow={innovation.eyebrow} title={innovation.headline} lede={innovation.lede} />
-      <section className="on-dark bg-ink py-16 text-white md:py-24">
+      <section className="on-dark py-16 text-fg md:py-20">
         <div className="container-x">
           <SignalDiagram />
-          <div className="mt-16">
+          <div className="mt-12">
             <ThemeGrid detailed />
           </div>
-          <div className="mt-10">
+          <div className="mt-8">
             <DistinctionPanel />
           </div>
         </div>

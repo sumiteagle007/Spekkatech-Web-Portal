@@ -8,13 +8,13 @@ import { cn } from "@/lib/utils";
  * The artwork is the supplied brand asset with only its transparent margin
  * trimmed. It is never recoloured, redrawn or stretched: width and height
  * always follow the native 270:76 ratio. Because the lockup is designed for
- * light surfaces, dark sections present it on a white plate (`plate`).
+ * light surfaces, the dark canvas presents it on a white plate.
  */
 export function Logo({
   className,
-  plate = false,
+  plate = true,
   priority = false,
-  height = 34,
+  height = 32,
 }: {
   className?: string;
   plate?: boolean;
@@ -41,7 +41,7 @@ export function Logo({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-2xl bg-white px-4 py-3 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset,0_18px_40px_-18px_rgb(30_94_255/0.55)]",
+        "inline-flex items-center rounded-lg bg-white px-2 py-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]",
         className,
       )}
     >
